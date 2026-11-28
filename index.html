@@ -1,0 +1,962 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="오픽 IM2~IM3를 2주 안에 준비하는 14일 계획, 답변 연습, 모의고사, 표현 뱅크, 장기 회화 로드맵">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>오픽 IM3 트레이너</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: 스튜디오 녹음 부스 콘셉트. 상단 고정 탭 + 한 화면씩 바뀌는 작업 공간, 핵심 표현은 형광펜 마크 */
+:root{
+  --bg:#F2F5F8; --surface:#FFFFFF; --sunk:#E8EDF2; --ink:#14202C; --muted:#586676; --line:#D5DDE5;
+  --accent:#1D5BB8; --accent-ink:#FFFFFF; --accent-soft:#DCE8F8;
+  --mark:#FFE36B; --mark-ink:#14202C; --rec:#D22B3F; --ok:#22834F; --warn:#B86E00;
+  --f-body:"IBM Plex Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --f-en:"Space Grotesk","IBM Plex Sans KR",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E141A; --surface:#161F28; --sunk:#1D2833; --ink:#E4EBF2; --muted:#93A2B1; --line:#2A3744;
+  --accent:#6FA6FF; --accent-ink:#0E141A; --accent-soft:#1E3352;
+  --mark:#6B5A10; --mark-ink:#FFF4C2; --rec:#FF5D6E; --ok:#4CC58A; --warn:#F0AA45; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E141A; --surface:#161F28; --sunk:#1D2833; --ink:#E4EBF2; --muted:#93A2B1; --line:#2A3744;
+  --accent:#6FA6FF; --accent-ink:#0E141A; --accent-soft:#1E3352;
+  --mark:#6B5A10; --mark-ink:#FFF4C2; --rec:#FF5D6E; --ok:#4CC58A; --warn:#F0AA45; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.65;word-break:keep-all}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:16px;padding-block:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:8px;font-weight:700;white-space:nowrap}
+.brand b{font-family:var(--f-en);font-size:20px;letter-spacing:-.01em}
+.brand span{font-size:13px;color:var(--muted);font-weight:500}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs a{padding:7px 12px;border-radius:999px;color:var(--muted);text-decoration:none;font-weight:500;white-space:nowrap;font-size:14px}
+nav.tabs a:hover{color:var(--ink);background:var(--sunk)}
+nav.tabs a[aria-current="page"]{background:var(--ink);color:var(--surface)}
+main{padding-block:24px 64px}
+h1,h2,h3{line-height:1.3;text-wrap:balance;margin:0}
+h1{font-size:28px;letter-spacing:-.02em}
+h2{font-size:21px;letter-spacing:-.01em}
+h3{font-size:16px}
+p{margin:0}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;font-family:var(--f-en)}
+.stack{display:flex;flex-direction:column;gap:12px}
+.stack-lg{display:flex;flex-direction:column;gap:28px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.grid2>*,.grid3>*{min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.sunk{background:var(--sunk);border-radius:var(--r);padding:14px}
+.en{font-family:var(--f-en);font-weight:500;letter-spacing:-.005em}
+mark,.mk{background:linear-gradient(transparent 38%,var(--mark) 38%);color:inherit;padding:0 2px}
+button,.btn{font:inherit;font-weight:500;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 14px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none;line-height:1.3}
+button:hover{border-color:var(--muted)}
+button:focus-visible,a:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.rec{background:var(--rec);color:#fff;border-color:var(--rec)}
+button.ghost{border-color:transparent;background:transparent;color:var(--muted);padding:6px 8px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--sunk);color:var(--muted);white-space:nowrap}
+.chip.acc{background:var(--accent-soft);color:var(--accent)}
+.chip.ok{color:var(--ok)}
+.chip.warn{color:var(--warn)}
+textarea,select,input[type=date],input[type=text]{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%}
+textarea{min-height:170px;resize:vertical;font-family:var(--f-en);font-size:15px;line-height:1.6}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.hr{height:1px;background:var(--line)}
+ul.clean{list-style:none;padding:0;margin:0}
+ol,ul{margin:0;padding-left:20px}
+li+li{margin-top:4px}
+
+/* grade ladder */
+.ladder{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;align-items:end}
+.ladder div{display:flex;flex-direction:column;align-items:center;gap:6px;font-family:var(--f-mono);font-size:12px;color:var(--muted);min-width:0}
+.ladder i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--sunk)}
+.ladder .tg i{background:var(--accent)}
+.ladder .tg{color:var(--accent);font-weight:600}
+.ladder .lt i{background:repeating-linear-gradient(45deg,var(--accent-soft) 0 5px,transparent 5px 9px);border:1px dashed var(--accent)}
+
+/* today */
+.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}
+@media (max-width:760px){.hero{grid-template-columns:1fr}}
+.daystrip{display:grid;grid-template-columns:repeat(14,1fr);gap:4px}
+.daystrip button{padding:6px 0;justify-content:center;font-family:var(--f-mono);font-size:12px;border-radius:6px;min-width:0}
+.daystrip button.done{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.daystrip button.cur{outline:2px solid var(--ink);outline-offset:1px}
+@media (max-width:520px){.daystrip{grid-template-columns:repeat(7,1fr)}}
+.task{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+.task:first-child{border-top:0}
+.task input{margin-top:5px;width:18px;height:18px;accent-color:var(--accent);flex:none}
+.task label{flex:1;min-width:0;cursor:pointer}
+.task.ck label{color:var(--muted);text-decoration:line-through}
+.bar{height:8px;background:var(--sunk);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
+.stat{display:flex;flex-direction:column;gap:2px}
+.stat b{font-family:var(--f-mono);font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}
+
+/* practice */
+.prac{display:grid;grid-template-columns:280px 1fr;gap:16px;align-items:start}
+@media (max-width:820px){.prac{grid-template-columns:1fr}}
+.side{position:sticky;top:calc(env(safe-area-inset-top,0px) + 70px);max-height:calc(100vh - 100px);overflow:auto}
+@media (max-width:820px){.side{position:static;max-height:none}}
+.topics{display:flex;flex-wrap:wrap;gap:6px}
+.topics button{font-size:13px;padding:5px 10px;border-radius:999px}
+.topics button.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.qlist button{width:100%;text-align:left;justify-content:flex-start;align-items:flex-start;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 4px;background:transparent}
+.qlist button.on{background:var(--accent-soft)}
+.qlist button .chip{flex:none}
+.qtext{font-family:var(--f-en);font-size:18px;line-height:1.5;font-weight:500}
+.timer{font-family:var(--f-mono);font-size:26px;font-weight:600;font-variant-numeric:tabular-nums}
+.timer.ok{color:var(--ok)} .timer.warn{color:var(--warn)}
+.recdot{width:10px;height:10px;border-radius:50%;background:var(--rec);display:inline-block;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.recdot{animation:none}.bar i{transition:none}}
+.frame{counter-reset:f;display:flex;flex-direction:column;gap:6px}
+.frame li{list-style:none;display:grid;grid-template-columns:72px 1fr;gap:10px;align-items:baseline}
+.frame li b{font-size:12px;color:var(--accent);font-weight:700}
+.frame .en{font-size:14px}
+.meter{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.meter .m{background:var(--sunk);border-radius:8px;padding:10px 12px}
+.meter .m b{display:block;font-family:var(--f-mono);font-size:20px;font-variant-numeric:tabular-nums}
+.fix{border-left:3px solid var(--accent);padding:4px 0 4px 12px}
+.fix .o{text-decoration:line-through;color:var(--muted)}
+.model{white-space:pre-wrap;font-family:var(--f-en);font-size:15px;line-height:1.75}
+
+/* guide */
+.toc{display:flex;flex-wrap:wrap;gap:6px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.04em}
+.tscroll{overflow-x:auto}
+.survey{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.survey .s{background:var(--sunk);border-radius:8px;padding:12px}
+.survey .s h4{margin:0 0 4px;font-size:13px;color:var(--muted)}
+.qmap{display:grid;grid-template-columns:repeat(15,1fr);gap:3px}
+.qmap div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;min-width:0}
+.qmap i{width:100%;height:30px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-style:normal;font-family:var(--f-mono);font-weight:600;font-size:12px;color:var(--ink)}
+.qm-a i{background:var(--sunk)}
+.qm-s i{background:var(--accent-soft);color:var(--accent)}
+.qm-r i{background:var(--mark);color:var(--mark-ink)}
+.qm-p i{background:var(--accent);color:var(--accent-ink)}
+.qm-x i{background:transparent;border:1.5px dashed var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+@media (max-width:560px){.qmap{grid-template-columns:repeat(8,1fr);row-gap:8px}}
+
+/* bank */
+.exp{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:9px 0;border-top:1px solid var(--line);align-items:center}
+.exp:first-of-type{border-top:0}
+.exp .ko{grid-column:1;font-size:13px;color:var(--muted)}
+.exp button{grid-row:1/span 2;grid-column:2}
+
+/* mock */
+.mockq{display:flex;gap:6px;flex-wrap:wrap}
+.mockq span{width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:var(--f-mono);font-size:12px;background:var(--sunk);color:var(--muted)}
+.mockq span.done{background:var(--accent-soft);color:var(--accent)}
+.mockq span.cur{background:var(--ink);color:var(--surface)}
+
+/* roadmap */
+.phase{display:grid;grid-template-columns:120px 1fr;gap:16px;padding:18px 0;border-top:1px solid var(--line)}
+.phase:first-child{border-top:0}
+@media (max-width:600px){.phase{grid-template-columns:1fr;gap:8px}}
+.phase .when{font-family:var(--f-mono);font-size:13px;color:var(--muted)}
+.phase .lvl{font-family:var(--f-en);font-weight:700;font-size:20px;color:var(--accent)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:8px;font-size:14px;z-index:20;max-width:calc(100% - 32px)}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><b>IM3 Booth</b><span>오픽 14일 트레이너</span></div>
+    <nav class="tabs" id="tabs" aria-label="메뉴">
+      <a href="#today">오늘</a>
+      <a href="#guide">시험 공략</a>
+      <a href="#practice">답변 연습</a>
+      <a href="#mock">모의고사</a>
+      <a href="#bank">표현 뱅크</a>
+      <a href="#roadmap">유학생 로드맵</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="v-today" class="stack-lg"></section>
+  <section id="v-guide" class="stack-lg" hidden></section>
+  <section id="v-practice" hidden></section>
+  <section id="v-mock" class="stack-lg" hidden></section>
+  <section id="v-bank" class="stack-lg" hidden></section>
+  <section id="v-roadmap" class="stack-lg" hidden></section>
+</main>
+
+<script>
+/* ================= DATA ================= */
+const TYPE = {
+  intro:"자기소개", desc:"묘사", routine:"루틴", past:"경험", ask:"질문하기", solve:"문제해결",
+  rel:"관련 경험", compare:"비교", issue:"이슈", ava:"Ava에게 질문"
+};
+const FRAMES = {
+  intro:[["인사","Hi Ava, my name is ___. Nice to meet you."],["기본","I'm ___ years old, and I live in ___ with ___ / alone."],["상태","I'm not a student anymore. I graduated about ___ years ago."],["취미 2개","These days, I really enjoy ___ and ___."],["성격 1개","I think I'm a pretty ___ person, so I ___."],["마무리","That's a little about me. Thanks for listening."]],
+  desc:[["도입","Oh, ___? Sure, I'd love to tell you about it."],["큰 그림","I usually go to / I live in ___. It's ___."],["디테일 1","First of all, it's located ___."],["디테일 2","When you go inside, you can see ___."],["디테일 3","What I like the most is ___, because ___."],["느낌","Whenever I'm there, I feel ___."],["마무리","So yeah, that's ___. I really love it."]],
+  routine:[["도입","Well, I ___ pretty often, maybe ___ times a week."],["시작","First, I usually ___."],["중간","After that, I ___. Then I ___."],["끝","Finally, I ___ and go back home."],["예외","On weekends, it's a little different. I ___."],["마무리","That's my typical routine when I ___."]],
+  past:[["도입","Oh, that reminds me of something that happened ___ ago."],["배경","I was ___ with ___ at ___."],["사건","At first, everything was fine. But suddenly, ___."],["반응","I was so ___. I didn't know what to do."],["해결","So I ___, and luckily ___."],["교훈","Looking back, it was ___. Since then, I ___."],["마무리","So that's my most memorable ___."]],
+  rel:[["도입","Oh, actually, something similar happened to me ___ ago."],["배경","I was planning to ___ with ___."],["문제","But when I ___, I found out that ___."],["해결","So I called ___ and ___."],["결과","In the end, ___. It turned out ___."],["마무리","After that, I always ___."]],
+  ask:[["상황","Hi, I'm calling to ask about ___. I have a few questions."],["질문 1","First, what time ___?"],["질문 2","Also, how much ___?"],["질문 3","Is there ___ / Do you have ___?"],["질문 4","And lastly, can I ___?"],["마무리","Okay, thank you so much for your help. Have a nice day."]],
+  solve:[["상황","Hi, it's me. I'm afraid I have some bad news."],["문제","I just ___, but ___. I'm so sorry."],["대안 1","So I have a few options. First, we could ___."],["대안 2","Or, how about ___ instead?"],["대안 3","Otherwise, I can ___."],["마무리","Which one do you prefer? Let me know. Sorry again."]],
+  ava:[["반응","Oh, you ___ too? That's interesting."],["도입","I have some questions for you."],["질문 1~2","Where ___? How long have you ___?"],["질문 3~4","What's your favorite ___? Who do you ___ with?"],["마무리","Okay, thanks Ava. I'd love to hear about it."]],
+  compare:[["도입","That's a good question. Things have changed a lot."],["과거","In the past, people used to ___."],["현재","But these days, most people ___."],["이유","I think that's because ___."],["내 생각","Personally, I like ___ better, because ___."],["마무리","So that's how ___ has changed."]],
+  issue:[["도입","Well, one issue people talk about these days is ___."],["설명","The problem is that ___."],["예시","For example, ___."],["원인/결과","Because of this, ___."],["해결/의견","I think we should ___."],["마무리","So that's the issue I'd like to talk about."]]
+};
+/* topics: id, cat(survey|random|rp|ava|adv), ko, qs:[type, en, modelKey] */
+const TOPICS = [
+ {id:"intro",cat:"survey",ko:"자기소개",qs:[["intro","Let's start the interview now. Tell me a little bit about yourself.","intro"]]},
+ {id:"home",cat:"survey",ko:"집(홀로 거주)",qs:[
+  ["desc","You indicated in the survey that you live alone. Tell me about the place where you live. What does it look like? How many rooms does it have?","home"],
+  ["routine","What do you usually do at home on weekdays? What about on weekends?"],
+  ["past","Have there been any changes in your home since you first moved in? Tell me about those changes in as much detail as possible."]]},
+ {id:"movie",cat:"survey",ko:"영화 보기",qs:[
+  ["desc","You indicated that you enjoy going to the movies. What kinds of movies do you like? Why do you like them?"],
+  ["routine","What do you usually do when you go to the movies? Describe your routine from the beginning to the end."],
+  ["past","Tell me about the most memorable movie you have seen. What was it about, and why was it so memorable?","movie"]]},
+ {id:"concert",cat:"survey",ko:"공연·콘서트",qs:[
+  ["desc","You indicated that you like going to concerts. What kind of concerts do you usually go to? Who do you go with?"],
+  ["routine","What do you usually do before and after a concert? Tell me everything from start to finish."],
+  ["past","Tell me about the first concert you ever went to. When was it, who did you go with, and how did you feel?"]]},
+ {id:"park",cat:"survey",ko:"공원 가기",qs:[
+  ["desc","Describe a park you often go to. Where is it, and what does it look like?"],
+  ["routine","What do you usually do when you go to the park? Who do you go with?","park"],
+  ["past","Tell me about a memorable experience you had at a park. What happened, and why was it memorable?"]]},
+ {id:"beach",cat:"survey",ko:"해변 가기",qs:[
+  ["desc","Tell me about a beach you like to go to. Where is it, and what is it like?"],
+  ["routine","What do you usually do at the beach? What do you bring with you?"],
+  ["past","Tell me about a memorable trip to the beach. What happened there?"]]},
+ {id:"cafe",cat:"survey",ko:"카페 가기",qs:[
+  ["desc","Describe a cafe you often visit. Where is it, and what does it look like?"],
+  ["routine","When do you usually go to cafes, and what do you do there?"],
+  ["past","Tell me about something unexpected or interesting that happened at a cafe."]]},
+ {id:"music",cat:"survey",ko:"음악 감상",qs:[
+  ["desc","You indicated that you enjoy listening to music. What kind of music do you like? Who are your favorite singers?"],
+  ["routine","When and where do you usually listen to music? How do you listen to it?"],
+  ["past","How did you first become interested in music? How has your taste in music changed over time?"]]},
+ {id:"walk",cat:"survey",ko:"조깅·걷기",qs:[
+  ["desc","You indicated that you go jogging or walking. Where do you usually go, and why do you like that place?"],
+  ["routine","Tell me about your jogging or walking routine. When do you go, and what do you do before and after?"],
+  ["past","Tell me about a memorable experience you had while you were jogging or walking."]]},
+ {id:"travel",cat:"survey",ko:"국내·해외 여행",qs:[
+  ["desc","Tell me about a place in your country that you like to travel to. What is special about it?"],
+  ["routine","How do you usually prepare for a trip? What do you do before you leave?"],
+  ["past","Tell me about a memorable trip you took. Where did you go, who were you with, and what happened?","travel"]]},
+ {id:"stay",cat:"survey",ko:"집에서 보내는 휴가",qs:[
+  ["desc","You said you like to spend your vacations at home. Who do you usually see, and what do you do?"],
+  ["routine","Describe a typical day of your vacation at home, from morning to night."],
+  ["past","Tell me about a memorable vacation you spent at home. What made it special?"]]},
+ {id:"recycle",cat:"random",ko:"재활용",qs:[
+  ["desc","Tell me about recycling in your country. What kinds of things do people recycle?"],
+  ["routine","How do you recycle at home? Describe the process step by step."],
+  ["past","Tell me about a time when you had a problem with recycling or garbage."]]},
+ {id:"chores",cat:"random",ko:"집안일",qs:[
+  ["desc","What kinds of housework do you do? Who does what in your home?"],
+  ["routine","Describe your usual cleaning routine. When do you clean, and how?"],
+  ["past","Tell me about a time when something went wrong while you were doing housework."]]},
+ {id:"weather",cat:"random",ko:"날씨·계절",qs:[
+  ["desc","Tell me about the weather and seasons in your country. Which season do you like the most?"],
+  ["compare","How is the weather these days different from the weather when you were young?"],
+  ["past","Tell me about a memorable experience you had because of the weather."]]},
+ {id:"tech",cat:"random",ko:"기술·인터넷",qs:[
+  ["desc","What kind of technology do you use every day? Why is it important to you?"],
+  ["routine","What do you usually do on the internet? Which websites or apps do you use the most?"],
+  ["past","Tell me about a time when you had a problem with a device or the internet. How did you solve it?"]]},
+ {id:"holiday",cat:"random",ko:"명절·휴일",qs:[
+  ["desc","Tell me about a holiday that people celebrate in your country. What do people do?"],
+  ["routine","What did you do last holiday? Tell me about it from beginning to end."],
+  ["past","Tell me about a memorable holiday from your childhood."]]},
+ {id:"transport",cat:"random",ko:"교통",qs:[
+  ["desc","Tell me about public transportation in your country. How do people usually get around?"],
+  ["routine","How do you usually get to places you go often? Describe your typical trip."],
+  ["past","Tell me about a problem you had while using public transportation."]]},
+ {id:"shopping",cat:"random",ko:"쇼핑",qs:[
+  ["desc","Where do you usually go shopping? Describe the place."],
+  ["routine","Tell me about your shopping habits. Do you shop online or in stores?"],
+  ["past","Tell me about something you bought that you were really happy with, or a time you had to return something."]]},
+ {id:"food",cat:"random",ko:"음식·식당",qs:[
+  ["desc","Describe your favorite restaurant. What kind of food does it serve?"],
+  ["routine","What do you usually eat in a day? Tell me about your eating habits."],
+  ["past","Tell me about a memorable meal you had. Where were you, and who were you with?"]]},
+ {id:"bank",cat:"random",ko:"은행",qs:[
+  ["desc","Tell me about the banks in your country. What do they look like, and what services do they offer?"],
+  ["routine","What do you usually do when you go to the bank?"],
+  ["past","Tell me about a memorable experience you had at a bank."]]},
+ {id:"hotel",cat:"random",ko:"호텔",qs:[
+  ["desc","Tell me about the hotels in your country. What are they like?"],
+  ["routine","What do you usually do when you check into a hotel?"],
+  ["past","Tell me about a memorable experience you had at a hotel."]]},
+ {id:"health",cat:"random",ko:"건강",qs:[
+  ["desc","Tell me about someone you know who is very healthy. What does that person do?"],
+  ["routine","What do you do to stay healthy?"],
+  ["past","Tell me about a time when you were sick. What happened, and how did you get better?"]]},
+ {id:"rp_movie",cat:"rp",ko:"영화 예매",qs:[
+  ["ask","I'd like to give you a situation and ask you to act it out. You want to see a movie with a friend this weekend. Call the theater and ask three or four questions to get the information you need.","rp_ask"],
+  ["solve","I'm sorry, but there is a problem I need you to resolve. When you arrive at the theater, you find out that the tickets are sold out. Call your friend, explain the situation, and suggest two or three alternatives.","rp_solve"],
+  ["rel","That's the end of the situation. Have you ever had a problem when you made plans with someone? Tell me what happened and how you dealt with it."]]},
+ {id:"rp_hotel",cat:"rp",ko:"여행 숙소",qs:[
+  ["ask","You are planning a trip and want to book a hotel. Call the hotel and ask three or four questions about the rooms and facilities."],
+  ["solve","When you arrive at the hotel, they say there is no reservation under your name. Explain the situation to the staff and offer two or three ways to solve the problem."],
+  ["rel","Have you ever had an unexpected problem while you were traveling? Tell me what happened and how you solved it."]]},
+ {id:"rp_phone",cat:"rp",ko:"새 휴대폰 구매",qs:[
+  ["ask","You want to buy a new phone. Go to a store and ask the clerk three or four questions about the phone you want."],
+  ["solve","You bought a phone a few days ago, but it is not working properly. Call the store, explain the problem, and suggest two or three solutions."],
+  ["rel","Have you ever had a problem with something you bought? What happened, and how did you solve it?"]]},
+ {id:"rp_concert",cat:"rp",ko:"공연 티켓",qs:[
+  ["ask","You want to go to a concert with a friend. Call the ticket office and ask three or four questions about the concert."],
+  ["solve","You bought two concert tickets, but you just found out that you can't go because of an important appointment. Call your friend, explain the situation, and give two or three alternatives."],
+  ["rel","Have you ever had to cancel plans because of something unexpected? Tell me about it."]]},
+ {id:"rp_friend",cat:"rp",ko:"친구 초대",qs:[
+  ["ask","Your friend has invited you to a party this weekend. Call your friend and ask three or four questions about the party."],
+  ["solve","You promised to bring food to your friend's party, but you dropped it on the way. Call your friend, explain what happened, and suggest two or three alternatives."],
+  ["rel","Tell me about a memorable party or gathering you went to. What happened there?"]]},
+ {id:"ava",cat:"ava",ko:"Ava에게 질문",qs:[
+  ["ava","I live in an apartment, too. Ask me three or four questions about my home.","ava"],
+  ["ava","I also like going to the movies. Ask me three or four questions about the movies I like."],
+  ["ava","I enjoy traveling. Ask me three or four questions about my travel experiences."],
+  ["ava","I like listening to music. Ask me three or four questions about it."],
+  ["ava","I go to the park often. Ask me three or four questions about the park I go to."]]},
+ {id:"adv",cat:"adv",ko:"5~6단계 비교·이슈",qs:[
+  ["compare","Compare the movies people watched when you were younger with the movies people watch today. What are the differences?"],
+  ["compare","How have homes in your country changed over the past ten years?"],
+  ["compare","How has the way people listen to music changed compared to the past?"],
+  ["issue","Tell me about an issue related to housing that people in your country are concerned about."],
+  ["issue","What are some concerns people have about the internet or new technology these days?"],
+  ["issue","Tell me about an environmental issue in your country, such as recycling or pollution."]]}
+];
+const CAT_KO = {survey:"서베이 주제",random:"돌발 주제",rp:"롤플레이",ava:"Ava 질문",adv:"고난도"};
+
+const MODELS = {
+intro:`Hi Ava, my name is Minji, and I'm twenty-six years old. I live in Seoul. Actually, I live alone in a small apartment near a subway station. I'm not a student anymore. I graduated from university about five years ago. These days, I'm pretty busy, but on weekends I try to relax as much as I can. I really like watching movies and going to the park. Also, I listen to music almost every day, especially when I take the subway. I think I'm kind of an outgoing person, so I like meeting my friends at cafes, too. Anyway, I'm a little nervous today, but I'll do my best. That's a little about me. Thank you.`,
+home:`Oh, my home? Sure. I live alone in an apartment in Mapo, Seoul. It's not that big, but it's really cozy. When you open the front door, you can see the living room first. There's a gray sofa, a small TV, and a lot of plants by the window. Next to the living room, there's a kitchen. It's pretty small, so I don't cook a lot, haha. I have one bedroom and one bathroom. My favorite place is my bedroom, because I have a big, comfortable bed and a desk where I watch movies on my laptop. Also, the view from my window is really nice, especially at night. You know, I moved here about two years ago, and I'm really happy with it. So yeah, that's my place. I really love it.`,
+movie:`Hmm, the most memorable movie... Let me think. I think it's probably Interstellar. I watched it with my friend about three years ago at a big theater in Yongsan. Actually, I didn't expect much, because I'm not really into sci-fi movies. But as soon as the movie started, I was totally into it. It's about a father who goes to space to find a new home for people. The music was amazing, and the scenes in space were so beautiful. There was one scene where the father watches old videos of his kids, and I cried a lot. Seriously, my friend laughed at me, haha. After the movie, we went to a cafe and talked about it for like two hours. Since then, I've watched it three more times. Looking back, it was the movie that made me love movie theaters. So yeah, that's my most memorable movie.`,
+park:`Well, I go to the park pretty often, maybe two or three times a week. I usually go to Han River Park because it's only ten minutes from my place. Most of the time, I go there after dinner. First, I put on comfortable clothes and my earphones, and I walk to the park. When I get there, I walk along the river for about thirty minutes while listening to music. After that, I sit on a bench and just look at the river and the bridges. It really helps me relax. On weekends, it's a little different. I go there with my friends, and we have a picnic. We usually order fried chicken, which is super popular in Korean parks, haha. So yeah, that's what I usually do at the park. It's kind of my favorite way to relieve stress.`,
+travel:`Oh, I have a really memorable trip. Last summer, I went to Jeju Island with my two best friends. We stayed there for three days. On the first day, everything was perfect. We rented a car, went to a beautiful beach, and had black pork for dinner. But on the second day, something unexpected happened. A typhoon came, and it rained so hard all day. So we couldn't go hiking at Hallasan like we planned. At first, we were really disappointed. But then, we found a small cafe with a great ocean view, and we spent the whole afternoon there, playing board games and talking. Honestly, it was so much fun. Looking back, that rainy day is my favorite memory of the trip. Since then, I've learned that plans don't always have to be perfect.`,
+rp_ask:`Hi, I'm calling about a movie. My friend and I want to see a movie this Saturday, so I have a few questions. First, what movies are playing this weekend? Also, what time does the last show start? I'd like to know how much the tickets are, too. Is there a student discount or any special offer? And lastly, is there a parking lot near the theater? Because I'm going to drive there. Okay, thank you so much for your help. Have a nice day.`,
+rp_solve:`Hey, it's me. I'm calling because I have some bad news. I just got to the theater, but the tickets for our movie are all sold out. I'm so sorry. I should've booked them online in advance. Anyway, I have a few ideas. First, we could watch a different movie. There's a comedy starting at seven, and it looks pretty fun. Or, we could watch the same movie tomorrow evening. I can book the tickets right now. Otherwise, how about just having dinner and going to a cafe instead? There's a nice Italian restaurant near here. Let me know what you think, okay? Again, sorry about this. Call me back.`,
+ava:`Oh, you live in an apartment, too? That's cool. I have some questions about your home. First, where is your apartment? Is it in a big city? How long have you lived there? And how many rooms does it have? What's your favorite room, and why? Lastly, do you live alone or with your family? Okay, thanks, Ava. I'd love to hear about it.`
+};
+
+const PLAN = [
+ {t:"시험 구조 파악 + 서베이·난이도 확정",f:"오늘은 전략을 정하는 날. 공략 탭을 끝까지 읽고 서베이 12개 조합을 그대로 외워 두세요.",tasks:[["시험 공략 탭 전체 읽기 (15분)","guide"],["추천 서베이 12개 조합 확정하고 메모",""],["자기소개 모범답안 듣고 3번 따라 말하기 (쉐도잉)","intro"],["내 자기소개를 녹음해서 AI 피드백 받기","intro"]]},
+ {t:"묘사 틀: 집",f:"묘사 틀 7단계(도입→큰 그림→디테일 3→느낌→마무리)를 몸에 붙이는 날.",tasks:[["표현 뱅크의 '시간 벌기' 10개 소리 내어 읽기","bank"],["집 묘사 모범답안 쉐도잉 3회","home"],["집 묘사·루틴·변화 3문제 연속 답변","home"],["가장 약했던 답변 1개 다시 녹음",""]]},
+ {t:"루틴 틀: 영화·음악",f:"First → After that → Then → Finally. 순서어만 지켜도 문장이 이어집니다.",tasks:[["영화 3문제 답변 (루틴 집중)","movie"],["음악 3문제 답변","music"],["영화 경험 모범답안 쉐도잉","movie"],["오늘 만든 문장 중 재활용할 표현 5개 메모",""]]},
+ {t:"경험 틀: 공원·해변",f:"IM3를 가르는 건 과거 이야기. 배경→사건→반응→해결→교훈. 과거형을 끝까지 유지하세요.",tasks:[["표현 뱅크 '과거 경험' 묶음 소리 내어 읽기","bank"],["공원 3문제 답변","park"],["해변 3문제 답변","beach"],["'만능 에피소드' 1개 만들기 (공원·해변·여행 어디서든 쓸 수 있게)",""]]},
+ {t:"여행·휴가 묶음",f:"국내여행·해외여행·집 휴가는 같은 이야기를 돌려 쓸 수 있는 묶음입니다.",tasks:[["여행 경험 모범답안 쉐도잉 3회","travel"],["여행 3문제 답변","travel"],["집에서 보내는 휴가 3문제 답변","stay"],["어제 만든 만능 에피소드를 여행 질문에 붙여 말해 보기",""]]},
+ {t:"운동·카페 + 첫 모의고사",f:"첫 모의고사는 점수보다 '15문제 40분'의 체력을 느끼는 게 목적입니다.",tasks:[["조깅·걷기 3문제 답변","walk"],["카페 3문제 답변","cafe"],["모의고사 1회 (15문항)","mock"],["모의고사에서 1분을 못 채운 문제 적어 두기",""]]},
+ {t:"롤플레이 ①: 질문하기",f:"11번 유형. 상황 한 줄 + 질문 4개 + 감사 인사. 의문문 형태를 다양하게.",tasks:[["표현 뱅크 '롤플레이' 묶음 읽기","bank"],["영화 예매 질문하기 모범답안 쉐도잉","rp_movie"],["롤플레이 5세트의 질문하기 문제 모두 답변","rp_hotel"],["Ava에게 질문하기 2문제","ava"]]},
+ {t:"롤플레이 ②: 문제 해결 + 관련 경험",f:"12번은 문제 설명 + 대안 2~3개, 13번은 관련 과거 경험. 13번은 경험 틀을 그대로 씁니다.",tasks:[["문제해결 모범답안 쉐도잉","rp_movie"],["롤플레이 문제해결 3문제 답변","rp_phone"],["관련 경험 3문제 답변","rp_concert"],["사과·대안 표현 5개 외우기","bank"]]},
+ {t:"돌발 주제 ①",f:"돌발은 준비한 이야기에 연결하면 됩니다. '모르는 주제'에서도 틀은 같아요.",tasks:[["재활용 3문제","recycle"],["집안일 3문제","chores"],["날씨 3문제","weather"],["모르는 단어가 나오면 쉬운 말로 바꿔 말하기 연습",""]]},
+ {t:"돌발 주제 ②",f:"기술·교통·쇼핑·음식은 실제로 자주 나오는 편입니다.",tasks:[["기술·인터넷 3문제","tech"],["교통 3문제","transport"],["쇼핑 또는 음식 3문제","shopping"],["건강 또는 은행 3문제","health"]]},
+ {t:"모의고사 2 + 약점 교정",f:"AI 피드백에서 반복된 실수 1~2개만 고칩니다. 전부 고치려 하지 마세요.",tasks:[["모의고사 2회","mock"],["AI 피드백에서 반복된 실수 메모",""],["가장 낮게 나온 문제 2개 다시 답변",""],["업그레이드 답변 1개 쉐도잉",""]]},
+ {t:"비교 질문 + Ava 질문 마무리",f:"과거 vs 현재 비교는 used to / these days 두 개로 충분합니다.",tasks:[["표현 뱅크 '비교' 묶음 읽기","bank"],["비교 질문 2문제 (고난도 탭)","adv"],["Ava에게 질문하기 3문제","ava"],["자기소개 최종본 녹음","intro"]]},
+ {t:"모의고사 3 + 이야기 재활용표",f:"이야기 3~4개로 서베이 주제 전부를 덮을 수 있는지 확인합니다.",tasks:[["모의고사 3회","mock"],["에피소드 재활용표 만들기 (어떤 이야기를 어떤 질문에 쓸지)",""],["1분 미만이었던 문제 다시 답변",""]]},
+ {t:"시험 전날 리허설",f:"새로운 걸 하지 마세요. 틀과 시간 벌기 표현만 가볍게 소리 내어 확인합니다.",tasks:[["모범답안 3개 쉐도잉","intro"],["시간 벌기·마무리 표현 소리 내어 읽기","bank"],["시험 당일 체크리스트 확인","guide"],["푹 자기",""]]}
+];
+
+const BANK = [
+ {k:"시간 벌기 (침묵 대신)",items:[["Hmm, that's a good question.","음, 좋은 질문이네요."],["Let me think about it for a second.","잠깐 생각해 볼게요."],["Well, how can I put it...","음, 어떻게 말해야 할까요..."],["Oh, I've never really thought about it, but...","생각해 본 적은 없지만..."],["What was it... oh, right.","뭐였더라... 아, 맞다."],["To be honest, I don't remember exactly, but...","정확히 기억은 안 나지만..."],["Let me see...","어디 보자..."],["Anyway, where was I? Oh, yeah.","아무튼, 어디까지 했죠? 아 맞다."],["I mean,","그러니까,"],["You know what I mean?","무슨 말인지 아시죠?"]]},
+ {k:"연결어 (문장 잇기)",items:[["First of all,","우선,"],["After that, / Then,","그 다음에"],["On top of that,","게다가"],["The thing is,","문제는 / 중요한 건"],["That's why","그래서 ~해요"],["Because of that,","그것 때문에"],["Actually,","사실은"],["For example,","예를 들어"],["Other than that,","그것 말고는"],["In the end,","결국"]]},
+ {k:"감정·평가",items:[["It was so much fun.","정말 재미있었어요."],["I was totally into it.","완전히 빠져들었어요."],["It really helps me relieve stress.","스트레스 푸는 데 정말 도움이 돼요."],["I was so embarrassed.","너무 당황했어요."],["I couldn't believe it.","믿을 수가 없었어요."],["It's kind of my favorite thing to do.","제가 제일 좋아하는 일이에요."],["I felt so relieved.","정말 안심됐어요."],["It's not that big, but it's really cozy.","크진 않지만 아늑해요."]]},
+ {k:"과거 경험 (IM3 핵심)",items:[["That reminds me of something that happened last year.","작년에 있었던 일이 생각나네요."],["It was about two years ago.","2년 전쯤이었어요."],["At first, everything was fine.","처음엔 다 괜찮았어요."],["But suddenly,","그런데 갑자기"],["I didn't know what to do.","어떻게 해야 할지 몰랐어요."],["Luckily,","다행히"],["It turned out that","알고 보니"],["Looking back,","돌이켜 보면"],["Since then, I've always","그 이후로 저는 항상"],["I'll never forget that day.","그날을 절대 잊지 못할 거예요."]]},
+ {k:"롤플레이",items:[["Hi, I'm calling to ask about","~에 대해 문의하려고 전화했어요"],["I have a few questions.","몇 가지 여쭤볼게요."],["Could you tell me","~를 알려주실 수 있나요"],["Is it possible to","~하는 게 가능한가요"],["Do I need to make a reservation?","예약해야 하나요?"],["I'm afraid I have some bad news.","안 좋은 소식이 있어."],["I should've checked in advance.","미리 확인했어야 했는데."],["How about ~ instead?","대신 ~하는 건 어때?"],["Otherwise, we could","아니면 ~할 수도 있어"],["Let me know what you think.","네 생각 알려줘."]]},
+ {k:"비교 (과거 vs 현재)",items:[["In the past, people used to","예전엔 사람들이 ~하곤 했어요"],["But these days,","하지만 요즘엔"],["Compared to the past,","예전에 비하면"],["It's much more ~ than before.","예전보다 훨씬 ~해요"],["I think that's because","그 이유는 ~ 때문인 것 같아요"],["Personally, I prefer","개인적으로 ~가 더 좋아요"]]},
+ {k:"마무리",items:[["So yeah, that's about it.","네, 그 정도예요."],["That's all I can say about it.","그게 제가 말할 수 있는 전부예요."],["So that's my typical routine.","그게 제 평소 루틴이에요."],["Anyway, it was a great experience.","아무튼 좋은 경험이었어요."],["I hope I can go there again soon.","곧 다시 가고 싶어요."]]}
+];
+
+/* ================= STATE ================= */
+const KEY="opic-im3-v1";
+function freshState(){return {start:null,checks:{},log:[],lt:{},answers:{},updated:0}}
+let S=freshState();
+try{const raw=localStorage.getItem(KEY); if(raw) S=Object.assign(freshState(),JSON.parse(raw));}catch(e){}
+let dbRef=null, saveTimer=null;
+function save(){
+  S.updated=Date.now();
+  try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
+  if(dbRef){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{dbRef.set(JSON.parse(JSON.stringify(S))).catch(()=>{});},800);}
+}
+const CAP={tts:null,dict:null,sample:null};
+
+/* ================= HELPERS ================= */
+function h(tag,attrs,...kids){
+  const el=document.createElement(tag);
+  if(attrs) for(const [k,v] of Object.entries(attrs)){
+    if(v==null||v===false) continue;
+    if(k==="class") el.className=v;
+    else if(k.startsWith("on")) el.addEventListener(k.slice(2),v);
+    else if(k==="html") el.innerHTML=v;
+    else el.setAttribute(k,v===true?"":v);
+  }
+  for(const c of kids.flat()){ if(c==null||c===false) continue; el.append(c.nodeType?c:document.createTextNode(String(c))); }
+  return el;
+}
+function toast(msg){const t=h("div",{class:"toast",role:"status"},msg);document.body.append(t);setTimeout(()=>t.remove(),2600);}
+function todayStr(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function dayIndex(){ if(!S.start) return 0; const a=new Date(S.start+"T00:00:00"), b=new Date(todayStr()+"T00:00:00"); return Math.max(0,Math.min(13,Math.round((b-a)/864e5))); }
+function fmt(s){s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");}
+function findQ(topicId,idx){const t=TOPICS.find(x=>x.id===topicId);return t?{t,q:t.qs[idx]}:null;}
+
+/* speak: Claude voice when offered, browser voice when the capability is absent */
+let speakingBtn=null;
+async function speak(text,btn){
+  if(CAP.tts){
+    try{ if(btn){btn.disabled=true;} await CAP.tts.speak(text,{language:"en",voice:"airy"}); }
+    catch(e){ if(e&&e.code==="not_granted"){CAP.tts=null;toast("읽어 주기가 꺼져 있어요. 문장을 눈으로 확인하세요.");} else if(e&&e.code==="no_gesture"){toast("버튼을 한 번 더 눌러 주세요.");} }
+    finally{ if(btn) btn.disabled=false; }
+    return;
+  }
+  if("speechSynthesis" in window){
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text); u.lang="en-US"; u.rate=0.95; speechSynthesis.speak(u);
+  } else toast("이 브라우저는 읽어 주기를 지원하지 않아요.");
+}
+function stopSpeak(){ try{CAP.tts&&CAP.tts.stop();}catch(e){} try{speechSynthesis.cancel();}catch(e){} }
+
+/* local analysis — rough, offline */
+const CONNECT=["and","but","so","because","also","actually","then","after that","when","while","especially","for example","anyway","however","since","first","finally","plus","besides","that's why","in the end","luckily","suddenly","looking back"];
+const FILLERS=["um","uh","well","you know","i mean","let me think","hmm","let me see"];
+const IRREG="was were had did went saw ate got made took came felt thought bought met left said told found spent gave knew began became brought caught drove fell forgot heard kept lost paid ran sat slept spoke stood swam taught understood woke wore won wrote could would used".split(" ");
+function analyze(text,secs){
+  const t=(text||"").trim(); const low=" "+t.toLowerCase().replace(/[^a-z' ]+/g," ")+" ";
+  const words=t?t.split(/\s+/).filter(Boolean):[];
+  const sents=t?t.split(/[.!?]+/).map(s=>s.trim()).filter(s=>s.split(/\s+/).length>=3):[];
+  let conn=0; const used=new Set();
+  for(const c of CONNECT){const m=low.split(" "+c+" ").length-1; if(m>0){conn+=m;used.add(c);}}
+  let fill=0; for(const f of FILLERS){fill+=low.split(" "+f+" ").length-1;}
+  let past=0; for(const w of words){const x=w.toLowerCase().replace(/[^a-z]/g,""); if((x.length>3&&x.endsWith("ed"))||IRREG.includes(x)) past++;}
+  const n=words.length;
+  let band="IL 이하", note="문장이 더 필요해요. 틀의 단계마다 한 문장씩 채워 보세요.";
+  if(n>=40){band="IM1 근처";note="틀은 잡혔어요. 디테일 문장(누구와, 어디서, 왜)을 2~3개 더 붙이면 IM2권입니다.";}
+  if(n>=80&&used.size>=3){band="IM2 근처";note="분량은 괜찮아요. 연결어를 더 다양하게 쓰고 감정·이유 문장을 넣으면 IM3에 가까워집니다.";}
+  if(n>=120&&used.size>=5&&sents.length>=8){band="IM3 근처";note="IM3 분량과 연결성이 나옵니다. 과거 질문이라면 과거형을 끝까지 유지했는지 확인하세요.";}
+  if(n>=180&&used.size>=7&&sents.length>=12){band="IM3~IH 근처";note="문단 길이로 말하고 있어요. 이 수준을 처음 보는 돌발 주제에서도 낼 수 있으면 IH를 노려볼 만합니다.";}
+  return {n,sents:sents.length,conn,used:[...used],fill,past,band,note,secs:secs||0};
+}
+
+/* ================= ROUTER ================= */
+const VIEWS=["today","guide","practice","mock","bank","roadmap"];
+function route(){
+  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"today";
+  VIEWS.forEach(x=>{document.getElementById("v-"+x).hidden=(x!==v);});
+  document.querySelectorAll("#tabs a").forEach(a=>{ if(a.getAttribute("href")==="#"+v) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+  if(v==="today") renderToday();
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",route);
+function go(view,topic){ if(view==="practice"||TOPICS.some(t=>t.id===topic)){ if(topic) pickTopic(topic,0); location.hash="practice"; } else location.hash=view; }
+
+/* ================= TODAY ================= */
+function ladder(){
+  const L=[["NL",8],["NM",14],["NH",20],["IL",30],["IM1",40],["IM2",50],["IM3",60],["IH",74],["AL",90]];
+  return h("div",{class:"ladder",role:"img","aria-label":"오픽 등급 사다리. 14일 목표 IM2~IM3, 장기 목표 AL"},
+    L.map(([g,ht])=>h("div",{class:(g==="IM2"||g==="IM3")?"tg":(g==="IH"||g==="AL")?"lt":""},h("i",{style:"height:"+ht+"px"}),g)));
+}
+function renderToday(){
+  const v=document.getElementById("v-today"); v.innerHTML="";
+  const di=dayIndex(); const sel = (renderToday.sel??di); renderToday.sel=sel;
+  const day=PLAN[sel];
+  const doneCount=(d)=>PLAN[d].tasks.filter((_,i)=>S.checks[d+"-"+i]).length;
+  const totalDone=PLAN.reduce((a,_,d)=>a+doneCount(d),0), totalTasks=PLAN.reduce((a,p)=>a+p.tasks.length,0);
+  const answers=S.log.length, mins=Math.round(S.log.reduce((a,l)=>a+(l.secs||0),0)/60);
+
+  // hero
+  const left=h("div",{class:"card stack"},
+    h("div",{class:"eyebrow"},S.start?("DAY "+(sel+1)+" / 14"):"시작 전"),
+    h("h1",null,S.start?day.t:"14일 뒤, IM3를 받으러 갑니다"),
+    h("p",{class:"muted"},S.start?day.f:"하루 60~90분, 틀 익히기 → 소리 내어 답하기 → 피드백 → 다시 말하기를 반복합니다. 시작일을 정하면 오늘 할 일이 자동으로 나옵니다."),
+    S.start?null:h("div",{class:"row"},
+      h("label",{for:"startDate",class:"small muted"},"시작일"),
+      h("input",{type:"date",id:"startDate",value:todayStr(),style:"max-width:180px"}),
+      h("button",{class:"primary",onclick:()=>{S.start=document.getElementById("startDate").value||todayStr();save();renderToday.sel=dayIndex();renderToday();}},"14일 계획 시작"))
+  );
+  const right=h("div",{class:"card stack"},
+    h("div",{class:"row",style:"justify-content:space-between"},h("h3",null,"목표 등급"),h("span",{class:"chip acc"},"14일 IM2~IM3 · 장기 AL")),
+    ladder(),
+    h("div",{class:"grid3",style:"grid-template-columns:repeat(3,1fr);gap:8px"},
+      h("div",{class:"stat"},h("span",{class:"small muted"},"계획 진행"),h("b",null,Math.round(totalDone/totalTasks*100)+"%")),
+      h("div",{class:"stat"},h("span",{class:"small muted"},"답변 수"),h("b",null,answers)),
+      h("div",{class:"stat"},h("span",{class:"small muted"},"말한 시간"),h("b",null,mins+"분")))
+  );
+  v.append(h("div",{class:"hero"},left,right));
+
+  // strip
+  const strip=h("div",{class:"daystrip",role:"tablist","aria-label":"14일 계획"},
+    PLAN.map((p,d)=>h("button",{class:(doneCount(d)===p.tasks.length?"done ":"")+(d===sel?"cur":""),title:p.t,"aria-label":"Day "+(d+1)+" "+p.t,onclick:()=>{renderToday.sel=d;renderToday();}},String(d+1))));
+  v.append(h("div",{class:"stack"},h("div",{class:"row",style:"justify-content:space-between"},h("h2",null,"14일 계획"),S.start?h("button",{class:"ghost small",onclick:()=>{S.start=null;save();renderToday.sel=0;renderToday();}},"시작일 다시 정하기"):null),strip));
+
+  // tasks
+  const pct=doneCount(sel)/day.tasks.length*100;
+  const list=h("div",null,day.tasks.map(([txt,link],i)=>{
+    const id="tk-"+sel+"-"+i, ck=!!S.checks[sel+"-"+i];
+    return h("div",{class:"task"+(ck?" ck":"")},
+      h("input",{type:"checkbox",id,checked:ck,onchange:(e)=>{S.checks[sel+"-"+i]=e.target.checked;save();renderToday();}}),
+      h("label",{for:id},txt),
+      link?h("button",{class:"small",onclick:()=>go(["guide","bank","mock"].includes(link)?link:"practice",link)},link==="guide"?"공략 보기":link==="bank"?"표현 보기":link==="mock"?"모의고사":"연습하기"):null);
+  }));
+  v.append(h("div",{class:"grid2"},
+    h("div",{class:"card stack"},
+      h("div",{class:"row",style:"justify-content:space-between"},h("h3",null,"Day "+(sel+1)+" · "+day.t),h("span",{class:"chip"},doneCount(sel)+" / "+day.tasks.length)),
+      h("div",{class:"bar"},h("i",{style:"width:"+pct+"%"})),
+      list),
+    h("div",{class:"card stack"},
+      h("h3",null,"매일 같은 순서로 (60~90분)"),
+      h("ol",{class:"stack",style:"gap:8px"},
+        h("li",null,h("b",null,"듣고 따라 말하기 10분. "),"모범답안을 들으면서 0.5초 뒤에 따라 말합니다. 억양과 끊어 읽기를 그대로 흉내 내세요."),
+        h("li",null,h("b",null,"틀 익히기 15분. "),"오늘 유형의 답변 틀을 보고 내 이야기로 빈칸을 채웁니다. 대본을 쓰지 말고 키워드만."),
+        h("li",null,h("b",null,"실전 답변 30분. "),"질문을 듣고 바로 말합니다. 1분 30초 이상, 멈추지 않기가 목표."),
+        h("li",null,h("b",null,"피드백 반영 15분. "),"AI가 고쳐 준 문장 중 2개만 골라 같은 질문에 다시 답합니다."),
+        h("li",null,h("b",null,"복습 5분. "),"오늘 건진 표현을 표현 뱅크에서 소리 내어 읽기.")),
+      h("p",{class:"small muted"},"외운 대본을 그대로 읽으면 오픽 채점에서 불리합니다. 틀과 표현만 외우고 내용은 그때그때 말하는 연습을 하세요."))
+  ));
+
+  // recent log
+  if(S.log.length){
+    const rows=S.log.slice(-6).reverse().map(l=>h("tr",null,h("td",{class:"mono small"},l.d.slice(5)),h("td",{class:"en small"},l.q.length>70?l.q.slice(0,70)+"…":l.q),h("td",{class:"mono small"},l.n+"단어"),h("td",null,h("span",{class:"chip acc"},l.lvl))));
+    v.append(h("div",{class:"card stack"},h("h3",null,"최근 답변"),h("div",{class:"tscroll"},h("table",null,h("thead",null,h("tr",null,h("th",null,"날짜"),h("th",null,"질문"),h("th",null,"분량"),h("th",null,"추정"))),h("tbody",null,rows)))));
+  }
+}
+
+/* ================= GUIDE ================= */
+function renderGuide(){
+  const v=document.getElementById("v-guide");
+  const qm=[["1","a","자기소개"],["2","s","서베이"],["3","s",""],["4","s",""],["5","s","서베이"],["6","s",""],["7","s",""],["8","r","돌발"],["9","r",""],["10","r",""],["11","p","롤플레이"],["12","p",""],["13","p",""],["14","s","서베이·돌발"],["15","x","Ava 질문 / 이슈"]];
+  v.append(
+    h("div",{class:"stack"},h("div",{class:"eyebrow"},"시험 공략"),h("h1",null,"IM3는 '외운 영어'가 아니라 '이어지는 영어'에서 나옵니다"),
+      h("p",{class:"muted",style:"max-width:68ch"},"오픽(OPIc)은 ACTFL 말하기 기준으로 채점하는 컴퓨터 인터뷰입니다. 약 40분 동안 아바타 Ava가 묻는 질문에 녹음으로 답합니다. 어떤 주제를 받을지(서베이), 어느 난이도로 볼지(자가평가)를 수험자가 고르기 때문에, 전략만 잘 짜도 준비할 양이 크게 줄어듭니다.")),
+
+    h("div",{class:"card stack"},
+      h("h2",null,"등급마다 무엇이 다른가"),
+      h("div",{class:"tscroll"},h("table",null,
+        h("thead",null,h("tr",null,h("th",null,"등급"),h("th",null,"채점 기준이 보는 모습"),h("th",null,"실전 기준"))),
+        h("tbody",null,
+          h("tr",null,h("td",null,h("b",null,"IL")),h("td",null,"익숙한 주제에 짧은 문장 하나씩. 질문을 더 받아야 말이 나옴."),h("td",null,"30초 안팎, 문장 4~5개, 자주 멈춤")),
+          h("tr",null,h("td",null,h("b",null,"IM1~IM2")),h("td",null,"익숙한 주제에서 문장을 여러 개 이어 말함(sentence strings). 주로 현재형. 질문에 반응하는 방식."),h("td",null,"1분 안팎, 문장 7~10개, 연결어 몇 개")),
+          h("tr",{style:"background:var(--accent-soft)"},h("td",null,h("b",null,"IM3")),h("td",null,"IM 중 가장 높은 단계. 문장 묶음이 길고 자연스럽게 이어지며, 과거 경험도 어느 정도 과거형으로 풀어냄."),h("td",null,h("mark",null,"1분 30초~2분, 문장 10~15개"),", 연결어 다양, 침묵 거의 없음")),
+          h("tr",null,h("td",null,h("b",null,"IH")),h("td",null,"문단 단위로 말하고, 현재·과거·미래 시제를 대체로 유지. 처음 보는 질문에서도 문단이 나옴."),h("td",null,"2분 내외, 돌발에서도 무너지지 않음")),
+          h("tr",null,h("td",null,h("b",null,"AL")),h("td",null,"모든 주요 시제로 서술·묘사, 예상 못한 상황도 매끄럽게 처리. 유학생 수준 회화의 입구."),h("td",null,"의견·비교·이슈에 논리적으로 답함"))))),
+      h("p",{class:"small muted"},"오픽은 IM1·IM2·IM3를 가르는 세부 기준을 공개하지 않습니다. 위 '실전 기준'은 ACTFL 공개 기술과 수험 후기를 바탕으로 정리한 연습 목표입니다.")),
+
+    h("div",{class:"card stack"},
+      h("h2",null,"추천 서베이 (12개, 이야기 3~4개로 전부 덮기)"),
+      h("p",{class:"muted"},"서베이에서 고른 항목이 질문으로 돌아옵니다. 직업·학생 관련 질문을 피하고, 서로 이야기를 재활용할 수 있는 항목끼리 묶는 것이 핵심입니다."),
+      h("div",{class:"survey"},
+        h("div",{class:"s"},h("h4",null,"1. 직업"),h("b",null,"일 경험 없음")),
+        h("div",{class:"s"},h("h4",null,"2. 학생"),h("b",null,"아니오 → 수강 후 5년 이상 지남")),
+        h("div",{class:"s"},h("h4",null,"3. 거주"),h("b",null,"개인 주택이나 아파트에 홀로 거주")),
+        h("div",{class:"s"},h("h4",null,"4. 여가 (6개)"),h("b",null,"영화 보기, 공연 보기, 콘서트 보기, 공원 가기, 해변 가기, 카페 가기")),
+        h("div",{class:"s"},h("h4",null,"5. 취미 (1개)"),h("b",null,"음악 감상하기")),
+        h("div",{class:"s"},h("h4",null,"6. 운동 (2개)"),h("b",null,"조깅, 걷기")),
+        h("div",{class:"s"},h("h4",null,"7. 휴가·출장 (3개)"),h("b",null,"국내 여행, 해외 여행, 집에서 보내는 휴가"))),
+      h("div",{class:"sunk small stack",style:"gap:4px"},
+        h("b",null,"재활용 묶음"),
+        h("span",null,"영화 · 공연 · 콘서트 · 음악 → '친구와 공연장 간 날' 이야기 하나로 공유"),
+        h("span",null,"공원 · 해변 · 조깅 · 걷기 → '한강 공원 산책' 이야기 하나로 공유"),
+        h("span",null,"국내 여행 · 해외 여행 · 해변 → '제주도 여행' 이야기 하나로 공유"),
+        h("span",null,"집 · 집 휴가 · 카페 → '혼자 사는 아늑한 집' 이야기 하나로 공유")),
+      h("p",{class:"small muted"},"서베이 항목 구성은 해마다 조금씩 바뀔 수 있습니다. 시험 화면에서 이름이 다르면 가장 비슷한 항목을 고르세요. 실제 경험이 있는 주제를 고르는 게 가장 말하기 쉽습니다.")),
+
+    h("div",{class:"card stack"},
+      h("h2",null,"난이도(자가평가) 선택"),
+      h("div",{class:"grid2"},
+        h("div",{class:"sunk stack",style:"gap:6px"},h("span",{class:"chip acc"},"추천: IM2~IM3 목표"),h("b",null,"1차 4단계 → 재조정 '비슷한 질문'"),h("p",{class:"small"},"묘사·루틴·경험·롤플레이 위주로 나오고, 15번은 보통 'Ava에게 질문하기'입니다. 2주 준비량에 가장 잘 맞습니다.")),
+        h("div",{class:"sunk stack",style:"gap:6px"},h("span",{class:"chip"},"안전하게"),h("b",null,"1차 3단계 → '비슷한 질문'"),h("p",{class:"small"},"질문이 더 쉽습니다. 다만 너무 낮게 고르면 받을 수 있는 등급의 천장이 낮아진다는 경고가 많으니, 3단계 아래로는 내리지 마세요."))),
+      h("p",{class:"small muted"},"5~6단계는 비교·사회 이슈 질문이 섞여 IH 이상을 노릴 때 고릅니다. 이 사이트의 '고난도' 주제와 모의고사 5~6단계 모드로 미리 체험할 수 있습니다. 7번 문제 뒤 난이도 재조정에서는 미리 정한 대로 선택하고, 현장에서 바꾸지 마세요.")),
+
+    h("div",{class:"card stack"},
+      h("h2",null,"15문제는 보통 이렇게 나옵니다 (3~4단계 기준)"),
+      h("div",{class:"qmap",role:"img","aria-label":"15문항 구성도"},qm.map(([n,c,l])=>h("div",{class:"qm-"+c},h("i",null,n),h("span",{class:"muted",style:"text-align:center;line-height:1.2"},l)))),
+      h("div",{class:"legend"},h("span",{style:"--c:var(--sunk)"},"자기소개"),h("span",{style:"--c:var(--accent-soft)"},"서베이 3문제 세트"),h("span",{style:"--c:var(--mark)"},"돌발 3문제 세트"),h("span",{style:"--c:var(--accent)"},"롤플레이 (질문하기 → 문제해결 → 관련 경험)")),
+      h("ul",{class:"small"},
+        h("li",null,"한 주제에서 ",h("b",null,"묘사 → 루틴 → 과거 경험")," 순서로 3문제가 이어지는 경우가 많습니다. 세 번째 '경험' 문제가 IM3를 가릅니다."),
+        h("li",null,"1번 자기소개는 채점에서 빠진다는 이야기가 많지만 공식 확인은 없습니다. 짧고 자연스럽게, 1분 안쪽으로 준비하세요."),
+        h("li",null,"구성은 회차와 난이도에 따라 달라질 수 있는 '자주 보이는 패턴'입니다."))),
+
+    h("div",{class:"card stack"},
+      h("h2",null,"IM3를 만드는 7가지 습관"),
+      h("div",{class:"grid2"},
+        [["침묵하지 않기","막히면 'Let me think...'로 시간을 법니다. 3초 이상 조용하면 손해."],
+         ["1분 30초 넘기기","틀의 단계마다 한 문장만 채워도 10문장이 됩니다. 2분 30초를 넘기면 뒤 문제 시간이 부족해집니다."],
+         ["과거 질문엔 과거형","'went, was, had, felt'. 경험 문제에서 현재형으로 돌아오지 않는 게 IM3와 IM2의 차이입니다."],
+         ["이유와 감정 붙이기","'because ~', 'I felt ~'를 한 번씩만 넣어도 내용이 풍성해집니다."],
+         ["외운 티 내지 않기","오픽은 암기한 답변을 걸러냅니다. 같은 표현을 매번 똑같이 읊기보다 틀만 쓰고 내용은 그때 말하세요."],
+         ["질문 다시 듣기 활용","질문이 끝나고 몇 초 안에 한 번 다시 들을 수 있습니다. 감점이 아니니 못 알아들었으면 쓰세요."],
+         ["쉬운 단어로 돌려 말하기","단어가 생각 안 나면 'the thing you use to ~'처럼 풀어 말합니다. 멈추는 것보다 훨씬 낫습니다."],
+         ["마무리 한 문장","'So yeah, that's about it.' 끝이 깔끔하면 답변 전체가 완성돼 보입니다."]].map(([a,b])=>h("div",{class:"sunk stack",style:"gap:4px"},h("b",null,a),h("p",{class:"small"},b))))),
+
+    h("div",{class:"card stack"},
+      h("h2",null,"시험 당일 체크리스트"),
+      h("ul",{class:"stack",style:"gap:6px"},
+        h("li",null,"신분증, 시험 30분 전 도착"),
+        h("li",null,"오리엔테이션의 서베이·자가평가는 이 페이지에서 정한 그대로"),
+        h("li",null,"헤드셋 볼륨과 마이크 테스트 때 실제 답변 크기로 말해 보기"),
+        h("li",null,"시작 전 30초: 시간 벌기 표현 3개와 마무리 표현 1개 머릿속으로 읽기"),
+        h("li",null,"한 문제를 망쳐도 다음 문제는 새 문제. 앞 문제를 떠올리지 않기"),
+        h("li",null,"답변은 '다음' 버튼을 누를 때까지 녹음되므로, 마무리 문장 뒤에는 바로 넘어가기")))
+  );
+}
+
+/* ================= PRACTICE ================= */
+const P={topic:"intro",idx:0,secs:0,timer:null,running:false,listening:false};
+function pickTopic(id,idx){P.topic=id;P.idx=idx||0;if(document.getElementById("v-practice").childElementCount) renderPractice();}
+function renderPractice(){
+  const v=document.getElementById("v-practice"); v.innerHTML="";
+  const cats=["survey","random","rp","ava","adv"];
+  const side=h("div",{class:"card side stack"},
+    ...cats.map(c=>h("div",{class:"stack",style:"gap:6px"},h("div",{class:"eyebrow"},CAT_KO[c]),
+      h("div",{class:"topics"},TOPICS.filter(t=>t.cat===c).map(t=>h("button",{class:t.id===P.topic?"on":"",onclick:()=>{P.topic=t.id;P.idx=0;resetTimer();renderPractice();}},t.ko))))));
+  const t=TOPICS.find(x=>x.id===P.topic);
+  const qlist=h("div",{class:"qlist"},t.qs.map((q,i)=>h("button",{class:i===P.idx?"on":"",onclick:()=>{P.idx=i;resetTimer();renderPractice();}},h("span",{class:"chip acc"},TYPE[q[0]]),h("span",{class:"en small",style:"min-width:0"},q[1].length>80?q[1].slice(0,80)+"…":q[1]))));
+  const q=t.qs[P.idx]; const type=q[0]; const key=t.id+":"+P.idx;
+
+  const ta=h("textarea",{id:"ans",placeholder:"마이크 버튼을 누르고 영어로 답하면 여기에 받아 적힙니다. 마이크를 쓸 수 없으면 직접 입력해도 됩니다.","aria-label":"내 답변"});
+  ta.value=S.answers[key]||"";
+  ta.addEventListener("input",()=>{S.answers[key]=ta.value;save();});
+  const timerEl=h("span",{class:"timer",id:"tmr"},fmt(P.secs));
+  const partial=h("div",{class:"small muted en",id:"partial","aria-live":"polite"});
+  const micBtn=h("button",{class:"rec",id:"micBtn",onclick:()=>toggleMic(ta,partial,micBtn)},"● 녹음 시작");
+  if(!CAP.dict){micBtn.textContent="⏱ 타이머 시작";micBtn.className="primary";}
+  const result=h("div",{id:"result",class:"stack"});
+
+  const card=h("div",{class:"stack"},
+    h("div",{class:"card stack"},
+      h("div",{class:"row",style:"justify-content:space-between"},h("div",{class:"row"},h("span",{class:"chip acc"},TYPE[type]),h("span",{class:"chip"},t.ko+" · "+(P.idx+1)+"/"+t.qs.length)),
+        h("div",{class:"row"},h("button",{onclick:(e)=>speak(q[1],e.currentTarget)},"▶ 질문 듣기"),h("button",{class:"ghost",onclick:stopSpeak,"aria-label":"읽기 멈추기"},"■"))),
+      h("p",{class:"qtext"},q[1]),
+      h("details",null,h("summary",{class:"small muted",style:"cursor:pointer"},"한국어 힌트와 답변 틀"),
+        h("ol",{class:"frame",style:"margin-top:10px;padding:0"},(FRAMES[type]||FRAMES.desc).map(([a,b])=>h("li",null,h("b",null,a),h("span",{class:"en"},b))))),
+      h("p",{class:"small muted"},"실전처럼: 질문을 듣고 10초 안에 키워드만 떠올린 뒤 바로 말하세요. 목표 1분 30초~2분.")),
+    h("div",{class:"card stack"},
+      h("div",{class:"row",style:"justify-content:space-between"},h("div",{class:"row"},micBtn,h("span",{id:"listenDot",hidden:true},h("span",{class:"recdot"})," 듣는 중")),timerEl),
+      partial, ta,
+      h("div",{class:"row"},
+        h("button",{class:"primary",id:"anaBtn",onclick:()=>runFeedback(t,q,ta.value,result)},CAP.sample?"AI 첨삭 받기":"분량 분석하기"),
+        h("button",{onclick:()=>{ta.value="";S.answers[key]="";save();resetTimer();result.innerHTML="";}},"지우기"),
+        h("button",{class:"ghost",onclick:()=>{ const nx=P.idx+1<t.qs.length?P.idx+1:0; P.idx=nx; resetTimer(); renderPractice(); }},"다음 문제 →")),
+      CAP.dict?null:h("p",{class:"small muted"},"이 브라우저에서는 음성 받아쓰기를 쓸 수 없어요. 크롬이나 엣지에서 열면 마이크로 답할 수 있습니다. 지금은 타이머를 켜고 소리 내어 말한 뒤, 기억나는 대로 적어 분석해 보세요.")),
+    result,
+    q[2]&&MODELS[q[2]]?h("div",{class:"card stack"},
+      h("div",{class:"row",style:"justify-content:space-between"},h("h3",null,"IM3 모범답안"),h("div",{class:"row"},h("button",{onclick:(e)=>speak(MODELS[q[2]],e.currentTarget)},"▶ 듣고 따라 하기"),h("button",{class:"ghost",onclick:stopSpeak},"■"))),
+      h("details",null,h("summary",{class:"small muted",style:"cursor:pointer"},"내가 먼저 답한 뒤 펼쳐 보세요"),h("p",{class:"model",style:"margin-top:10px"},MODELS[q[2]])),
+      h("p",{class:"small muted"},"그대로 외우지 말고, 연결어와 감정 표현만 훔쳐 오세요.")):null
+  );
+  v.append(h("div",{class:"prac"},h("div",{class:"stack"},side,h("div",{class:"card"},h("div",{class:"eyebrow",style:"margin-bottom:6px"},"이 주제의 질문"),qlist)),card));
+}
+function resetTimer(){clearInterval(P.timer);P.timer=null;P.running=false;P.secs=0;}
+function tickTimer(){
+  P.secs++; const el=document.getElementById("tmr"); if(!el) return;
+  el.textContent=fmt(P.secs); el.className="timer "+(P.secs>=90&&P.secs<=150?"ok":P.secs>150?"warn":"");
+}
+let dictBound=false, dictTarget=null, dictPartial=null;
+function bindDict(){
+  if(dictBound||!CAP.dict) return; dictBound=true;
+  CAP.dict.onPartial(({text})=>{ if(dictPartial) dictPartial.textContent=text; });
+  CAP.dict.onFinal(({text})=>{ if(!dictTarget) return; let add=text; if(!dictTarget.value) add=add.replace(/^\s+/,""); dictTarget.value+=add; dictTarget.dispatchEvent(new Event("input")); if(dictPartial) dictPartial.textContent=""; });
+  CAP.dict.onState(({state,reason})=>{
+    const on=state!=="idle"; P.listening=on;
+    document.querySelectorAll("#micBtn,#mMic").forEach(b=>{b.textContent=on?"■ 녹음 끝내기":"● 녹음 시작";});
+    document.querySelectorAll("#listenDot,#mDot").forEach(d=>d.hidden=state!=="listening");
+    if(!on){ clearInterval(P.timer);P.timer=null; clearInterval(M.timer); M.qTimerOn=false;
+      if(reason==="not_granted"){toast("마이크 사용이 허용되지 않았어요. 직접 입력해서 연습할 수 있어요.");}
+      else if(reason==="unavailable"){CAP.dict=null;toast("이 계정에서는 받아쓰기를 쓸 수 없어요.");}
+      else if(reason==="rate_limited"||reason==="upstream_error"){toast("받아쓰기가 잠시 끊겼어요. 다시 눌러 주세요.");}
+    }
+  });
+}
+function toggleMic(ta,partial,btn){
+  if(!CAP.dict){ // timer-only mode
+    if(P.running){clearInterval(P.timer);P.running=false;btn.textContent="⏱ 타이머 이어서";}
+    else{P.running=true;P.timer=setInterval(tickTimer,1000);btn.textContent="⏸ 타이머 멈춤";}
+    return;
+  }
+  bindDict(); dictTarget=ta; dictPartial=partial;
+  if(P.listening){ CAP.dict.stop().catch(()=>{}); return; }
+  const pr=CAP.dict.start({language:"en"});
+  stopSpeak();
+  clearInterval(P.timer); P.timer=setInterval(tickTimer,1000);
+  pr.catch(e=>{ clearInterval(P.timer);P.timer=null;
+    if(e&&e.code==="not_granted") toast("마이크 사용이 허용되지 않았어요. 직접 입력해서 연습할 수 있어요.");
+    else if(e&&e.code==="unavailable"){ CAP.dict=null; toast("받아쓰기를 쓸 수 없는 환경이에요. 타이머 모드로 바꿀게요."); renderPractice(); }
+    else if(e&&e.code==="dismissed") toast("마이크 허용 창이 닫혔어요. 다시 눌러 허용해 주세요.");
+  });
+}
+
+async function runFeedback(t,q,text,box){
+  box.innerHTML="";
+  if(!text.trim()){toast("먼저 답변을 말하거나 입력해 주세요.");return;}
+  const a=analyze(text,P.secs);
+  S.log.push({d:todayStr(),q:q[1],n:a.n,secs:P.secs||Math.round(a.n/1.8),lvl:a.band.replace(" 근처","")}); if(S.log.length>300) S.log=S.log.slice(-300); save();
+  box.append(localCard(a,q[0]));
+  if(!CAP.sample) return;
+  const loading=h("div",{class:"card row"},h("span",{class:"spin"}),"AI 코치가 답변을 읽고 있어요… (10~20초)");
+  box.append(loading);
+  const btn=document.getElementById("anaBtn"); if(btn) btn.disabled=true;
+  const prompt=`너는 ACTFL OPIc 채점 기준을 잘 아는, 한국인 학습자 전담 영어 스피킹 코치다.
+아래는 OPIc 문항과 학습자의 답변이다. 답변은 음성 인식 결과라 구두점·철자 오류가 섞여 있을 수 있으니 그건 문제 삼지 마라.
+학습자 목표: 2주 안에 IM3. 문항 유형: ${TYPE[q[0]]}. 답변 시간: ${P.secs?P.secs+"초":"측정 안 됨"}.
+채점 관점: (1) 질문에 맞는 과제 수행(묘사/루틴/과거 경험/질문하기/문제해결/비교) (2) 문장을 여러 개 자연스럽게 이어 말하는지(IM), 문단 수준인지(IH) (3) 시제, 특히 과거 경험의 과거형 유지 (4) 연결어·디테일·이유·감정 (5) 분량(1분 30초 이상 권장) (6) 이해 가능성. 사소한 문법보다 소통과 분량을 더 중시하라.
+JSON 하나로만 답하라. 형식:
+{"level":"IL|IM1|IM2|IM3|IH|AL 중 하나","summary":"한국어 2문장 총평","strengths":["한국어, 최대 3개"],"fixes":[{"original":"학습자가 실제로 한 영어 문장","better":"자연스럽게 고친 영어 문장","why":"한국어 한 줄"}],"add_ideas":["답변에 덧붙이면 좋은 쉬운 영어 문장 2~3개"],"upgraded":"학습자의 내용과 사실을 살려 IM3~IH 수준으로 다시 쓴 영어 답변. 10~14문장, 쉬운 구어체, 외운 티 나지 않게","next_tip":"다음 연습에서 할 한 가지(한국어)"}
+fixes는 최대 4개.
+
+[문항]
+${q[1]}
+
+[학습자 답변]
+${text.slice(0,4000)}`;
+  try{
+    const r=await CAP.sample.json(prompt,{modelTier:"default"});
+    loading.remove(); box.append(aiCard(r,text));
+    if(r&&r.level){ S.log[S.log.length-1].lvl=String(r.level).slice(0,6); save(); }
+  }catch(e){
+    loading.remove();
+    const msg=e&&e.code==="not_granted"?"AI 첨삭이 허용되지 않았어요. 위의 분량 분석을 참고하세요.":e&&e.code==="rate_limited"?"요청이 많아요. 1분쯤 뒤에 다시 눌러 주세요.":"AI 첨삭을 받지 못했어요. 잠시 뒤 다시 시도해 주세요.";
+    if(e&&e.code==="not_granted") CAP.sample=null;
+    box.append(h("div",{class:"card small muted"},msg));
+  }finally{ if(btn) btn.disabled=false; }
+}
+function localCard(a,type){
+  const pastNote=(type==="past"||type==="rel")?(a.past>=5?"과거형 동사 "+a.past+"개: 좋아요.":"과거형 동사가 "+a.past+"개뿐이에요. 경험 질문은 went, was, felt처럼 과거형으로 이어 가세요."):null;
+  return h("div",{class:"card stack"},
+    h("div",{class:"row",style:"justify-content:space-between"},h("h3",null,"분량 분석"),h("span",{class:"chip acc"},a.band)),
+    h("div",{class:"meter"},
+      h("div",{class:"m"},h("span",{class:"small muted"},"단어"),h("b",null,a.n)),
+      h("div",{class:"m"},h("span",{class:"small muted"},"문장"),h("b",null,a.sents)),
+      h("div",{class:"m"},h("span",{class:"small muted"},"연결어 종류"),h("b",null,a.used.length)),
+      h("div",{class:"m"},h("span",{class:"small muted"},"시간"),h("b",null,a.secs?fmt(a.secs):"-"))),
+    h("p",null,a.note),
+    pastNote?h("p",{class:"small"},pastNote):null,
+    h("p",{class:"small muted"},"단어 수와 연결어로 계산한 대략적인 지표입니다. 실제 등급은 발음·유창성·내용까지 함께 봅니다."));
+}
+function aiCard(r,orig){
+  const arr=x=>Array.isArray(x)?x:[];
+  const c=h("div",{class:"card stack"},
+    h("div",{class:"row",style:"justify-content:space-between"},h("h3",null,"AI 코치 첨삭"),h("span",{class:"chip acc"},"추정 "+String(r.level||"?"))),
+    r.summary?h("p",null,String(r.summary)):null);
+  if(arr(r.strengths).length) c.append(h("div",null,h("b",{class:"small"},"잘한 점"),h("ul",{class:"small"},arr(r.strengths).map(s=>h("li",null,String(s))))));
+  if(arr(r.fixes).length) c.append(h("div",{class:"stack",style:"gap:10px"},h("b",{class:"small"},"이렇게 바꿔 보세요"),arr(r.fixes).map(f=>h("div",{class:"fix"},h("div",{class:"en small o"},String(f.original||"")),h("div",{class:"en"},String(f.better||"")),h("div",{class:"small muted"},String(f.why||""))))));
+  if(arr(r.add_ideas).length) c.append(h("div",null,h("b",{class:"small"},"덧붙이면 좋은 문장"),h("ul",{class:"en small"},arr(r.add_ideas).map(s=>h("li",null,String(s))))));
+  if(r.upgraded) c.append(h("div",{class:"sunk stack"},h("div",{class:"row",style:"justify-content:space-between"},h("b",{class:"small"},"내 답변 업그레이드 버전"),h("div",{class:"row"},h("button",{class:"small",onclick:(e)=>speak(String(r.upgraded).slice(0,1990),e.currentTarget)},"▶ 듣기"),h("button",{class:"ghost small",onclick:stopSpeak},"■"))),h("p",{class:"model"},String(r.upgraded))));
+  if(r.next_tip) c.append(h("p",null,h("b",null,"다음 연습: "),String(r.next_tip)));
+  return c;
+}
+
+/* ================= MOCK ================= */
+const M={qs:[],i:0,answers:[],secs:[],timer:null,total:0,ttimer:null,mode:"34",qTimerOn:false,done:false};
+const SURVEY_IDS=["home","movie","concert","park","beach","cafe","music","walk","travel","stay"];
+const RANDOM_IDS=TOPICS.filter(t=>t.cat==="random").map(t=>t.id);
+const RP_IDS=TOPICS.filter(t=>t.cat==="rp").map(t=>t.id);
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function buildMock(mode){
+  const s=shuffle(SURVEY_IDS), r=shuffle(RANDOM_IDS), rp=shuffle(RP_IDS)[0];
+  const T=id=>TOPICS.find(t=>t.id===id);
+  const qs=[["intro",T("intro").qs[0][1]]];
+  [s[0],s[1]].forEach(id=>T(id).qs.forEach(q=>qs.push([q[0],q[1],T(id).ko])));
+  T(r[0]).qs.forEach(q=>qs.push([q[0],q[1],T(r[0]).ko+" (돌발)"]));
+  T(rp).qs.forEach(q=>qs.push([q[0],q[1],"롤플레이 · "+T(rp).ko]));
+  if(mode==="56"){ const adv=shuffle(T("adv").qs); const c=adv.find(q=>q[0]==="compare"), i=adv.find(q=>q[0]==="issue"); qs.push([c[0],c[1],"비교"],[i[0],i[1],"이슈"]); }
+  else { const st=T(s[2]); qs.push(["past",st.qs[2][1],st.ko]); const av=shuffle(T("ava").qs)[0]; qs.push([av[0],av[1],"Ava에게 질문"]); }
+  return qs;
+}
+function renderMock(){
+  const v=document.getElementById("v-mock"); v.innerHTML="";
+  if(!M.qs.length){
+    v.append(
+      h("div",{class:"stack"},h("div",{class:"eyebrow"},"모의고사"),h("h1",null,"15문항 · 40분, 실제 순서대로"),
+        h("p",{class:"muted",style:"max-width:68ch"},"추천 서베이 주제와 돌발·롤플레이에서 무작위로 뽑습니다. 질문은 한 번 들려주고, 한 번 더 들을 수 있습니다. 한 문제당 1분 30초~2분을 목표로 하고, 전체 40분 타이머가 돌아갑니다.")),
+      h("div",{class:"grid2"},
+        h("div",{class:"card stack"},h("span",{class:"chip acc"},"추천"),h("h3",null,"3~4단계 모드"),h("p",{class:"small muted"},"자기소개 · 서베이 2세트 · 돌발 1세트 · 롤플레이 1세트 · 경험 1문제 · Ava에게 질문"),h("button",{class:"primary",onclick:()=>startMock("34")},"시작하기")),
+        h("div",{class:"card stack"},h("span",{class:"chip"},"IH 도전"),h("h3",null,"5~6단계 모드"),h("p",{class:"small muted"},"14·15번이 비교와 사회 이슈로 바뀝니다. 마지막 주에 한 번 시도해 보세요."),h("button",{onclick:()=>startMock("56")},"시작하기"))),
+      h("p",{class:"small muted"},CAP.dict?"마이크로 답하면 자동으로 받아 적힙니다.":"이 브라우저에서는 받아쓰기를 쓸 수 없어요. 크롬이나 엣지를 권장합니다. 소리 내어 답한 뒤 핵심 문장을 적어 두면 마지막에 분석해 드립니다."));
+    return;
+  }
+  if(M.done){ renderMockResult(v); return; }
+  const q=M.qs[M.i];
+  const ta=h("textarea",{id:"mAns","aria-label":"답변"}); ta.value=M.answers[M.i]||"";
+  ta.addEventListener("input",()=>{M.answers[M.i]=ta.value;});
+  const partial=h("div",{class:"small muted en","aria-live":"polite"});
+  const mic=h("button",{class:CAP.dict?"rec":"primary",id:"mMic",onclick:()=>mockMic(ta,partial,mic)},CAP.dict?"● 녹음 시작":"⏱ 답변 시작");
+  const left=Math.max(0,2400-M.total);
+  v.append(
+    h("div",{class:"row",style:"justify-content:space-between"},
+      h("div",{class:"mockq","aria-label":"진행 상황"},M.qs.map((_,i)=>h("span",{class:i===M.i?"cur":(M.answers[i]?"done":"")},i+1))),
+      h("div",{class:"stack",style:"gap:0;align-items:flex-end"},h("span",{class:"small muted"},"남은 시간"),h("span",{class:"timer"+(left<300?" warn":""),id:"mTotal"},fmt(left)))),
+    h("div",{class:"card stack"},
+      h("div",{class:"row",style:"justify-content:space-between"},h("div",{class:"row"},h("span",{class:"chip acc"},"Q"+(M.i+1)+" · "+TYPE[q[0]]),q[2]?h("span",{class:"chip"},q[2]):null),
+        h("div",{class:"row"},h("button",{onclick:(e)=>speak(q[1],e.currentTarget)},"▶ 질문 듣기"),h("button",{class:"ghost",onclick:stopSpeak},"■"))),
+      h("details",null,h("summary",{class:"small muted",style:"cursor:pointer"},"질문 글로 보기 (실제 시험에서는 글이 나오지 않아요)"),h("p",{class:"qtext",style:"margin-top:8px"},q[1]))),
+    h("div",{class:"card stack"},
+      h("div",{class:"row",style:"justify-content:space-between"},h("div",{class:"row"},mic,h("span",{id:"mDot",hidden:true},h("span",{class:"recdot"})," 듣는 중")),h("span",{class:"timer",id:"mQ"},fmt(M.secs[M.i]||0))),
+      partial,ta,
+      h("div",{class:"row",style:"justify-content:space-between"},
+        h("button",{class:"ghost",onclick:()=>{ if(confirmQuit.armed){ endMockTimers(); M.qs=[]; renderMock(); } else { confirmQuit.armed=true; toast("한 번 더 누르면 모의고사를 그만둡니다."); setTimeout(()=>confirmQuit.armed=false,3000);} }},"그만두기"),
+        h("button",{class:"primary",onclick:nextMock},M.i===M.qs.length-1?"제출하고 결과 보기":"다음 문제 →")))
+  );
+}
+const confirmQuit={armed:false};
+function startMock(mode){
+  M.mode=mode;M.qs=buildMock(mode);M.i=0;M.answers=[];M.secs=[];M.total=0;M.done=false;
+  clearInterval(M.ttimer); M.ttimer=setInterval(()=>{M.total++;const el=document.getElementById("mTotal");if(el){const l=Math.max(0,2400-M.total);el.textContent=fmt(l);el.className="timer"+(l<300?" warn":"");}},1000);
+  renderMock();
+}
+function mockTick(){ M.secs[M.i]=(M.secs[M.i]||0)+1; const el=document.getElementById("mQ"); if(el){el.textContent=fmt(M.secs[M.i]);el.className="timer "+(M.secs[M.i]>=90&&M.secs[M.i]<=150?"ok":M.secs[M.i]>150?"warn":"");} }
+function mockMic(ta,partial,btn){
+  if(!CAP.dict){ if(M.qTimerOn){clearInterval(M.timer);M.qTimerOn=false;btn.textContent="⏱ 이어서";} else {M.qTimerOn=true;M.timer=setInterval(mockTick,1000);btn.textContent="⏸ 멈춤";} return; }
+  bindDict(); dictTarget=ta; dictPartial=partial;
+  if(P.listening){ CAP.dict.stop().catch(()=>{}); return; }
+  const pr=CAP.dict.start({language:"en"}); stopSpeak();
+  clearInterval(M.timer); M.timer=setInterval(mockTick,1000); M.qTimerOn=true;
+  pr.catch(e=>{clearInterval(M.timer);M.qTimerOn=false; if(e&&e.code==="not_granted") toast("마이크 사용이 허용되지 않았어요. 직접 입력해 주세요.");});
+}
+async function nextMock(){
+  if(CAP.dict&&P.listening){ try{await CAP.dict.stop();}catch(e){} }
+  clearInterval(M.timer); M.qTimerOn=false;
+  const ta=document.getElementById("mAns"); if(ta) M.answers[M.i]=ta.value;
+  if(M.i<M.qs.length-1){M.i++;renderMock();}
+  else{ endMockTimers(); M.done=true;
+    M.qs.forEach((q,i)=>{ if((M.answers[i]||"").trim()){ const a=analyze(M.answers[i],M.secs[i]); S.log.push({d:todayStr(),q:q[1],n:a.n,secs:M.secs[i]||0,lvl:a.band.replace(" 근처","")}); } });
+    save(); renderMock(); }
+}
+function endMockTimers(){clearInterval(M.timer);clearInterval(M.ttimer);M.qTimerOn=false;}
+function renderMockResult(v){
+  const rows=M.qs.map((q,i)=>{const a=analyze(M.answers[i]||"",M.secs[i]);return {q,a,i};});
+  const answered=rows.filter(r=>r.a.n>0);
+  const avgWords=answered.length?Math.round(answered.reduce((s,r)=>s+r.a.n,0)/answered.length):0;
+  const short=rows.filter(r=>r.i>0&&r.a.n<80).map(r=>"Q"+(r.i+1));
+  const aiBox=h("div",{class:"stack"});
+  v.append(
+    h("div",{class:"stack"},h("div",{class:"eyebrow"},"모의고사 결과"),h("h1",null,"평균 "+avgWords+"단어 · 답한 문제 "+answered.length+"/15"),
+      h("p",{class:"muted"},short.length?("분량이 부족했던 문제: "+short.join(", ")+". 이 문제들을 답변 연습 탭에서 다시 말해 보세요."):"모든 문제에서 IM2 이상의 분량을 채웠어요.")),
+    h("div",{class:"card tscroll"},h("table",null,h("thead",null,h("tr",null,h("th",null,"#"),h("th",null,"유형"),h("th",null,"시간"),h("th",null,"단어"),h("th",null,"추정"))),
+      h("tbody",null,rows.map(r=>h("tr",null,h("td",{class:"mono"},r.i+1),h("td",null,TYPE[r.q[0]]+(r.q[2]?" · "+r.q[2]:"")),h("td",{class:"mono"},r.a.secs?fmt(r.a.secs):"-"),h("td",{class:"mono"},r.a.n),h("td",null,h("span",{class:"chip"+(r.a.n>=120?" acc":"")},r.a.n?r.a.band.replace(" 근처",""):"미응답"))))))),
+    aiBox,
+    h("div",{class:"row"},CAP.sample&&answered.length?h("button",{class:"primary",onclick:(e)=>mockAI(rows,aiBox,e.currentTarget)},"AI 종합 평가 받기"):null,h("button",{onclick:()=>{M.qs=[];M.done=false;renderMock();}},"새 모의고사"))
+  );
+}
+async function mockAI(rows,box,btn){
+  btn.disabled=true; box.innerHTML=""; const ld=h("div",{class:"card row"},h("span",{class:"spin"}),"15문항 전체를 평가하고 있어요… (20~40초)"); box.append(ld);
+  const body=rows.map(r=>`Q${r.i+1} [${TYPE[r.q[0]]}] ${r.q[1]}\n답변(${r.a.secs||"?"}초): ${(M.answers[r.i]||"(무응답)").slice(0,1500)}`).join("\n\n");
+  const prompt=`너는 ACTFL OPIc 채점 기준을 잘 아는 한국인 학습자 전담 영어 스피킹 코치다. 아래는 학습자의 OPIc 모의고사 ${M.mode==="56"?"5~6단계":"3~4단계"} 전체 답변(음성 인식 결과, 구두점 오류 무시)이다. 목표는 IM3.
+전체 수행을 보고 JSON 하나로만 답하라:
+{"level":"IL|IM1|IM2|IM3|IH|AL 중 하나","summary":"한국어 3문장 총평","per":[{"n":문항번호,"comment":"한국어 한 줄"}],"patterns":["반복되는 약점, 한국어, 최대 3개"],"plan":["남은 기간에 할 구체적 연습, 한국어, 3개"]}
+per는 1번 자기소개를 포함해 모든 문항에 대해 쓰라.
+
+${body}`;
+  try{
+    const r=await CAP.sample.json(prompt.slice(0,30000),{modelTier:"default"});
+    ld.remove();
+    const arr=x=>Array.isArray(x)?x:[];
+    box.append(h("div",{class:"card stack"},
+      h("div",{class:"row",style:"justify-content:space-between"},h("h3",null,"AI 종합 평가"),h("span",{class:"chip acc"},"추정 "+String(r.level||"?"))),
+      h("p",null,String(r.summary||"")),
+      arr(r.patterns).length?h("div",null,h("b",{class:"small"},"반복되는 약점"),h("ul",{class:"small"},arr(r.patterns).map(s=>h("li",null,String(s))))):null,
+      arr(r.plan).length?h("div",null,h("b",{class:"small"},"다음에 할 연습"),h("ul",{class:"small"},arr(r.plan).map(s=>h("li",null,String(s))))):null,
+      arr(r.per).length?h("details",null,h("summary",{class:"small muted",style:"cursor:pointer"},"문항별 코멘트"),h("ul",{class:"small",style:"margin-top:8px"},arr(r.per).map(p=>h("li",null,"Q"+String(p.n)+": "+String(p.comment||""))))):null));
+  }catch(e){ ld.remove(); box.append(h("div",{class:"card small muted"},e&&e.code==="rate_limited"?"요청이 많아요. 잠시 뒤 다시 눌러 주세요.":"평가를 받지 못했어요. 잠시 뒤 다시 시도해 주세요.")); }
+  finally{btn.disabled=false;}
+}
+
+/* ================= BANK ================= */
+function renderBank(){
+  const v=document.getElementById("v-bank");
+  v.append(h("div",{class:"stack"},h("div",{class:"eyebrow"},"표현 뱅크"),h("h1",null,"말이 끊기지 않게 해 주는 60개 표현"),
+    h("p",{class:"muted",style:"max-width:68ch"},"문장을 통째로 외우는 대신, 어떤 주제에도 붙일 수 있는 연결 부품을 외웁니다. ▶를 눌러 듣고 바로 따라 말하세요.")),
+    h("div",{class:"grid2"},BANK.map(g=>h("div",{class:"card"},h("h3",{style:"margin-bottom:6px"},g.k),
+      g.items.map(([en,ko])=>h("div",{class:"exp"},h("span",{class:"en"},en),h("span",{class:"ko"},ko),h("button",{class:"ghost","aria-label":en+" 듣기",onclick:(e)=>speak(en,e.currentTarget)},"▶")))))),
+    h("div",{class:"card stack"},h("h2",null,"유형별 답변 틀"),h("p",{class:"muted small"},"답변 연습 화면에서도 '한국어 힌트와 답변 틀'을 펼치면 볼 수 있어요."),
+      h("div",{class:"grid2"},Object.entries(FRAMES).map(([k,f])=>h("div",{class:"sunk"},h("b",null,TYPE[k]),h("ol",{class:"frame",style:"margin-top:8px;padding:0"},f.map(([a,b])=>h("li",null,h("b",null,a),h("span",{class:"en"},b)))))))));
+}
+
+/* ================= ROADMAP ================= */
+const PHASES=[
+ {w:"0~2주",l:"IM3",t:"오픽 IM3",d:"틀·연결어·시간 벌기로 문장을 이어 말하는 단계. 이 사이트의 14일 계획.",k:[["14일 계획 완주",""],["모의고사 3회",""],["시험 응시",""]]},
+ {w:"1~3개월",l:"IH",t:"문단으로 말하기",d:"처음 보는 질문에도 1분 30초 이상 문단이 나오게. 시제(현재·과거·미래)를 섞어 쓰는 연습.",k:[["매일 15분 쉐도잉 (자막 있는 유튜브·팟캐스트)",""],["영어 혼잣말 일기: 오늘 있었던 일 3분 녹음",""],["돌발 주제 전부 1회씩 답변",""],["모르는 표현은 문장째 단어장에 (간격 반복 복습)",""]]},
+ {w:"3~8개월",l:"AL",t:"의견과 논리",d:"비교·사회 이슈·가정법(If I were…)으로 의견을 펼치는 단계. 듣기 입력량을 크게 늘립니다.",k:[["하루 30분 이상 영어 콘텐츠를 영어 자막 또는 무자막으로",""],["주 2회 원어민 또는 언어교환 회화 (30분)",""],["뉴스 한 꼭지 듣고 1분 요약 말하기",""],["5~6단계 모의고사로 IH~AL 확인",""]]},
+ {w:"8~18개월",l:"유학생",t:"학업·생활 회화",d:"수업 토론, 발표, 교수·룸메이트와의 대화, 스몰토크. 정확성보다 즉흥 대응과 다양한 표현.",k:[["영어로 10분 발표 녹화하고 다시 보기",""],["강의(대학 공개강의 등)를 듣고 질문 3개 만들기",""],["관용 표현·구동사(get over, figure out 등) 주 20개",""],["스몰토크 연습: 날씨·주말·음식 주제로 5분 이어 말하기",""]]}
+];
+function renderRoadmap(){
+  const v=document.getElementById("v-roadmap");
+  v.append(h("div",{class:"stack"},h("div",{class:"eyebrow"},"장기 로드맵"),h("h1",null,"IM3에서 유학생 회화까지"),
+      h("p",{class:"muted",style:"max-width:68ch"},"오픽 등급은 시작점입니다. 해외 대학에서 수업 토론과 생활 회화를 무리 없이 하려면 대략 OPIc AL, CEFR B2~C1 수준의 말하기가 필요합니다. 핵심은 두 가지입니다. 이해할 수 있는 영어를 많이 듣고(입력), 그 영어를 내 입으로 자주 꺼내 보는 것(출력)."),),
+    h("div",{class:"card"},PHASES.map((p,pi)=>h("div",{class:"phase"},
+      h("div",{class:"stack",style:"gap:2px"},h("span",{class:"when"},p.w),h("span",{class:"lvl"},p.l)),
+      h("div",{class:"stack",style:"gap:8px"},h("h3",null,p.t),h("p",{class:"muted"},p.d),
+        h("div",null,p.k.map(([txt],ki)=>{const id="lt-"+pi+"-"+ki,ck=!!S.lt[pi+"-"+ki];return h("div",{class:"task"+(ck?" ck":""),style:"padding:6px 0;border:0"},h("input",{type:"checkbox",id,checked:ck,onchange:(e)=>{S.lt[pi+"-"+ki]=e.target.checked;save();e.target.parentElement.classList.toggle("ck",e.target.checked);}}),h("label",{for:id},txt));})))))),
+    h("div",{class:"grid2"},
+      h("div",{class:"card stack"},h("h3",null,"왜 이 순서인가"),
+        h("ul",{class:"stack small",style:"gap:6px"},
+          h("li",null,h("b",null,"듣기 입력이 먼저. "),"알아듣는 표현이 늘어야 말할 재료가 생깁니다. 지금 수준보다 조금 어려운 영어를 많이 듣는 게 가장 효과가 큽니다."),
+          h("li",null,h("b",null,"말하기는 직접 해야 늡니다. "),"알아도 입으로 꺼내 본 적이 없으면 시험장에서 안 나옵니다. 매일 녹음하는 습관이 핵심."),
+          h("li",null,h("b",null,"피드백 한 바퀴. "),"말하기 → 고쳐 받기 → 같은 질문에 다시 말하기. 이 사이트의 AI 첨삭이 이 고리를 돌려 줍니다."),
+          h("li",null,h("b",null,"간격을 두고 복습. "),"새 표현은 1일·3일·7일 뒤에 다시 꺼내 써야 오래 남습니다."))),
+      h("div",{class:"card stack"},h("h3",null,"현실적인 시간 감각"),
+        h("p",{class:"small"},"하루 1시간이면 1년에 약 365시간입니다. 오픽 IM3에서 AL까지는 사람마다 다르지만 꾸준히 6개월~1년, 유학생 수준의 자연스러운 회화는 그 이후에도 실제 대화 경험이 계속 필요합니다."),
+        h("p",{class:"small"},"가장 중요한 건 매일 끊기지 않는 것. 바쁜 날은 쉐도잉 10분 + 혼잣말 3분만이라도."),
+        h("p",{class:"small muted"},"기간은 일반적인 학습 경험에 근거한 대략적인 범위이며, 시작 수준과 연습량에 따라 크게 달라집니다.")))
+  );
+}
+
+/* ================= BROWSER SPEECH RECOGNITION (Chrome / Edge) ================= */
+function makeWebDict(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR) return null;
+  const hs={p:[],f:[],s:[]}; let rec=null,state="idle",reason=null,stopRes=null,want=false;
+  const set=(st,r)=>{state=st;hs.s.forEach(f=>f(r?{state:st,reason:r}:{state:st}));};
+  function open(res,rej){
+    rec=new SR(); rec.lang="en-US"; rec.continuous=true; rec.interimResults=true;
+    rec.onstart=()=>{set("listening");res&&res();};
+    rec.onresult=e=>{let interim="";for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal){const t=r[0].transcript.trim();if(t){const txt=" "+t.charAt(0).toUpperCase()+t.slice(1)+(/[.!?]$/.test(t)?"":".");hs.f.forEach(f=>f({text:txt}));}}else interim+=r[0].transcript;}hs.p.forEach(f=>f({text:interim}));};
+    rec.onerror=ev=>{ if(ev.error==="not-allowed"||ev.error==="service-not-allowed"){reason="not_granted";want=false;rej&&rej({code:"not_granted"});} else if(ev.error!=="no-speech"&&ev.error!=="aborted"){reason="upstream_error";} };
+    rec.onend=()=>{ if(want&&!reason){ try{open();return;}catch(e){} } want=false; hs.p.forEach(f=>f({text:""})); set("idle",reason||"stopped"); reason=null; if(stopRes){stopRes();stopRes=null;} };
+    rec.start();
+  }
+  return {
+    start(){ return new Promise((res,rej)=>{ if(state!=="idle") return res(); want=true; reason=null; set("starting"); try{open(res,rej);}catch(e){want=false;set("idle","upstream_error");rej({code:"upstream_error"});} }); },
+    stop(){ return new Promise(r=>{ want=false; if(!rec||state==="idle") return r(); stopRes=r; state="finishing"; try{rec.stop();}catch(e){r();} }); },
+    active(){return state!=="idle";},
+    onPartial(f){hs.p.push(f);return()=>{};}, onFinal(f){hs.f.push(f);return()=>{};}, onState(f){hs.s.push(f);return()=>{};}
+  };
+}
+
+/* ================= BOOT ================= */
+if(!window.claude||!window.claude.use){ CAP.dict=makeWebDict(); if(CAP.dict) bindDict(); }
+renderGuide(); renderBank(); renderRoadmap(); renderPractice(); renderMock(); route();
+
+(async()=>{
+  if(!window.claude||!window.claude.use) return;
+  const [tts,dict,sample,db,user]=await Promise.all(["tts","dictation","sample","db","user"].map(n=>window.claude.use(n).catch(()=>null)));
+  CAP.tts=tts; CAP.dict=dict; CAP.sample=sample;
+  if(dict) bindDict();
+  renderPractice(); if(!M.qs.length) renderMock();
+  if(db&&user){
+    try{
+      const id=await user.id();
+      if(id){
+        dbRef=db.doc("data/users/"+id+"/opic");
+        const snap=await dbRef.get();
+        const remote=snap.exists?snap.data():null;
+        if(remote&&(remote.updated||0)>(S.updated||0)){ S=Object.assign(freshState(),JSON.parse(JSON.stringify(remote))); try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} renderToday(); document.getElementById("v-roadmap").innerHTML=""; renderRoadmap(); renderPractice(); }
+        else if(S.updated) dbRef.set(JSON.parse(JSON.stringify(S))).catch(()=>{});
+      }
+    }catch(e){ dbRef=null; }
+  }
+})();
+</script>
+
+</body>
+</html>
