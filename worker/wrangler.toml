@@ -7,10 +7,18 @@ workers_dev = true
 [observability]
 enabled = false
 
+# 1st choice: Cloudflare Workers AI. Runs inside this Worker, so there is no API key to protect.
+[ai]
+binding = "AI"
+
 [vars]
 # Only this site may call the Worker from a browser.
 ALLOWED_ORIGINS = "https://jyynet03.github.io"
-# Alias that tracks Google's current Flash model. Check the free tier for it in Google AI Studio.
+# Workers AI models, tried in order (must be available on the Workers Free plan).
+CF_MODELS = "@cf/openai/gpt-oss-120b,@cf/openai/gpt-oss-20b"
+# 2nd choice (optional): Groq, used only if the secret GROQ_API_KEY is set.
+GROQ_MODEL = "openai/gpt-oss-120b"
+# 3rd choice (optional): Gemini, used only if the secret GEMINI_API_KEY is set.
 GEMINI_MODEL = "gemini-flash-latest"
 
 # Per-IP limit: 6 AI requests per minute.
@@ -19,5 +27,5 @@ name = "RL"
 namespace_id = "1001"
 simple = { limit = 6, period = 60 }
 
-# The key is NOT here. Set it as an encrypted secret:
-#   npx wrangler@4 secret put GEMINI_API_KEY
+# Keys are NOT here. Optional fallbacks are set as encrypted secrets:
+#   npx wrangler@4 secret put GROQ_API_KEY

@@ -1,9 +1,14 @@
-// OPIc IM3 Trainer — Gemini proxy (Cloudflare Worker)
+// OPIc IM3 Trainer — AI proxy (Cloudflare Worker)
+//
+// Providers, tried in order:
+//   1. Cloudflare Workers AI (binding env.AI) — no API key exists at all; free daily allocation.
+//   2. Groq — only if the secret GROQ_API_KEY is set; used when Workers AI is out of quota or fails.
+//   3. Gemini — only if the secret GEMINI_API_KEY is set (optional, off by default).
 //
 // Security model
-// - The Gemini API key lives ONLY in the Worker secret GEMINI_API_KEY (never in the repo or the page).
+// - Third-party keys live ONLY in Worker secrets (never in the repo or the page).
 // - The page cannot send free-form prompts. It sends {task, data}; the prompts are built here,
-//   so this endpoint cannot be used as a general-purpose Gemini proxy.
+//   so this endpoint cannot be used as a general-purpose AI proxy.
 // - Only the allowed origin gets CORS headers, each IP is rate-limited, and every field is size-capped.
 // - Nothing from the request or the model output is logged or stored.
 
@@ -101,8 +106,98 @@ ${raw}`;
 
 const TASKS = { answer: promptAnswer, mock: promptMock, scripts: promptScripts };
 
-/* ---------- Gemini ---------- */
+/* ---------- shared helpers ---------- */
+const SYSTEM = "You are a precise English speaking coach for Korean learners. Reply with a single valid JSON object only, no markdown, no extra text.";
+function parseJSON(text) {
+  if (typeof text !== "string") return null;
+  const t = text.replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "").trim();
+  try { return JSON.parse(t); } catch {}
+  const a = t.indexOf("{"), b = t.lastIndexOf("}");
+  if (a >= 0 && b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch {} }
+  return null;
+}
+// Workers AI models answer in different shapes (chat, Responses API); collect the text from any of them.
+function extractText(res) {
+  if (res == null) return "";
+  if (typeof res === "string") return res;
+  if (typeof res.response === "string") return res.response;
+  if (res.response && typeof res.response === "object") return JSON.stringify(res.response);
+  if (typeof res.output_text === "string") return res.output_text;
+  if (Array.isArray(res.output)) {
+    return res.output.flatMap((o) => (Array.isArray(o?.content) ? o.content : []))
+      .map((c) => (typeof c?.text === "string" ? c.text : "")).join("");
+  }
+  const m = res.choices?.[0]?.message?.content;
+  return typeof m === "string" ? m : "";
+}
+const isQuota = (e) => /\b(429|4006|5035|quota|neurons|limit|upgrade)\b/i.test(String(e?.message || e));
+
+/* ---------- 1. Cloudflare Workers AI ---------- */
+async function callWorkersAI(env, prompt) {
+  if (!env.AI) return { error: "unavailable" };
+  const models = (env.CF_MODELS || "@cf/openai/gpt-oss-120b,@cf/openai/gpt-oss-20b").split(",").map((s) => s.trim()).filter(Boolean);
+  let sawQuota = false;
+  for (const model of models) {
+    const attempts = model.includes("gpt-oss")
+      ? [{ instructions: SYSTEM, input: prompt, max_output_tokens: 3000 }, { messages: [{ role: "system", content: SYSTEM }, { role: "user", content: prompt }], max_tokens: 3000 }]
+      : [{ messages: [{ role: "system", content: SYSTEM }, { role: "user", content: prompt }], max_tokens: 3000 }];
+    for (const input of attempts) {
+      try {
+        const res = await env.AI.run(model, input);
+        const parsed = parseJSON(extractText(res));
+        if (parsed) return { result: parsed, via: "workers-ai" };
+      } catch (e) {
+        if (isQuota(e)) { sawQuota = true; break; } // out of free allocation or model needs a paid plan: try next model
+      }
+    }
+  }
+  return { error: sawQuota ? "rate_limited" : "upstream_error" };
+}
+
+/* ---------- 2. Groq (OpenAI-compatible) ---------- */
+async function callGroq(env, prompt) {
+  if (!env.GROQ_API_KEY) return { error: "unavailable" };
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 55_000);
+  try {
+    const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${env.GROQ_API_KEY}` },
+      body: JSON.stringify({
+        model: env.GROQ_MODEL || "openai/gpt-oss-120b",
+        messages: [{ role: "system", content: SYSTEM }, { role: "user", content: prompt }],
+        response_format: { type: "json_object" },
+        temperature: 0.7,
+        max_tokens: 3000,
+      }),
+      signal: ctrl.signal,
+    });
+    if (res.status === 429) return { error: "rate_limited" };
+    if (!res.ok) return { error: "upstream_error" };
+    const data = await res.json();
+    const parsed = parseJSON(data?.choices?.[0]?.message?.content || "");
+    return parsed ? { result: parsed, via: "groq" } : { error: "invalid_json" };
+  } catch {
+    return { error: "upstream_error" };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function callAI(env, prompt) {
+  const errors = [];
+  for (const fn of [callWorkersAI, callGroq, callGemini]) {
+    const out = await fn(env, prompt);
+    if (out.result) return out;
+    if (out.error !== "unavailable") errors.push(out.error);
+  }
+  if (!errors.length) return { error: "not_configured", status: 503 };
+  return errors.every((e) => e === "rate_limited") ? { error: "rate_limited", status: 429 } : { error: "upstream_error", status: 502 };
+}
+
+/* ---------- 3. Gemini (optional) ---------- */
 async function callGemini(env, prompt) {
+  if (!env.GEMINI_API_KEY) return { error: "unavailable" };
   const model = (env.GEMINI_MODEL || "gemini-flash-latest").replace(/[^a-zA-Z0-9.\-]/g, "");
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 55_000);
@@ -116,14 +211,14 @@ async function callGemini(env, prompt) {
       }),
       signal: ctrl.signal,
     });
-    if (res.status === 429) return { error: "rate_limited", status: 429 };
-    if (!res.ok) return { error: "upstream_error", status: 502 };
+    if (res.status === 429) return { error: "rate_limited" };
+    if (!res.ok) return { error: "upstream_error" };
     const data = await res.json();
     const text = (data?.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("").trim();
-    const cleaned = text.replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "");
-    try { return { result: JSON.parse(cleaned) }; } catch { return { error: "invalid_json", status: 502 }; }
+    const parsed = parseJSON(text);
+    return parsed ? { result: parsed, via: "gemini" } : { error: "invalid_json" };
   } catch {
-    return { error: "upstream_error", status: 504 };
+    return { error: "upstream_error" };
   } finally {
     clearTimeout(timer);
   }
@@ -140,7 +235,7 @@ export default {
     }
     if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405, okOrigin);
     if (!okOrigin) return json({ error: "forbidden_origin" }, 403, null);
-    if (!env.GEMINI_API_KEY) return json({ error: "not_configured" }, 503, okOrigin);
+    if (!env.AI && !env.GROQ_API_KEY && !env.GEMINI_API_KEY) return json({ error: "not_configured" }, 503, okOrigin);
 
     if (env.RL) {
       const ip = request.headers.get("CF-Connecting-IP") || "unknown";
@@ -161,8 +256,8 @@ export default {
     const build = TASKS[body?.task];
     if (!build || !body.data || typeof body.data !== "object") return json({ error: "bad_request" }, 400, okOrigin);
 
-    const out = await callGemini(env, build(body.data));
+    const out = await callAI(env, build(body.data));
     if (out.error) return json({ error: out.error }, out.status || 502, okOrigin);
-    return json({ result: out.result }, 200, okOrigin);
+    return json({ result: out.result, via: out.via }, 200, okOrigin);
   },
 };
