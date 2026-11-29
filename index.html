@@ -473,7 +473,7 @@ function save(){
 }
 const CAP={tts:null,dict:null,sample:null,proxy:false};
 /* AI: Claude inside claude.ai; on the public site a Gemini proxy that only accepts {task,data} (prompts live on the server) */
-const AI_PROXY="";
+const AI_PROXY="https://opic-im3-ai.opic-trainer.workers.dev";
 async function askAI(prompt,task,data){
   if(!CAP.proxy) return CAP.sample.json(prompt,{modelTier:"default"});
   let res;
