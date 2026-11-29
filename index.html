@@ -471,7 +471,20 @@ function save(){
   try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
   if(dbRef){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{dbRef.set(JSON.parse(JSON.stringify(S))).catch(()=>{});},800);}
 }
-const CAP={tts:null,dict:null,sample:null};
+const CAP={tts:null,dict:null,sample:null,proxy:false};
+/* AI: Claude inside claude.ai; on the public site a Gemini proxy that only accepts {task,data} (prompts live on the server) */
+const AI_PROXY="";
+async function askAI(prompt,task,data){
+  if(!CAP.proxy) return CAP.sample.json(prompt,{modelTier:"default"});
+  let res;
+  try{ res=await fetch(AI_PROXY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({task,data})}); }
+  catch(e){ throw {code:"upstream_error"}; }
+  let j=null; try{ j=await res.json(); }catch(e){}
+  if(res.status===429||(j&&j.error==="rate_limited")) throw {code:"rate_limited"};
+  if(!res.ok||!j||j.error) throw {code:"upstream_error"};
+  return j.result;
+}
+const AI_NOTE="AI 첨삭은 Google Gemini 무료 API로 처리됩니다. Google이 무료 사용분을 서비스 개선에 쓸 수 있으니 실명·연락처 같은 개인정보는 적지 마세요.";
 
 /* ================= HELPERS ================= */
 function h(tag,attrs,...kids){
@@ -642,7 +655,7 @@ function renderMe(){
       box("기억에 남는 여행",fld("여행지 (영어)","trip","Jeju Island / Osaka"),fld("언제 (영어)","tripWhen","Last summer / Two years ago"),fld("누구와 (영어)","tripWith","my two best friends / my family"),fld("며칠 동안 (영어)","tripDays","three days"),sel("그때 생긴 일","tripEvent"))),
     h("div",{class:"card stack"},h("h3",null,"더 넣고 싶은 내 이야기 (한국어 가능)"),
       h("textarea",{id:"pf-extra",style:"min-height:100px;font-family:var(--f-body)",placeholder:"예: 룸메이트 지우랑은 고등학교 때부터 친구. 주말엔 같이 망원시장 가서 장 봄. 작년 여름 콘서트에서 비 맞으면서 뛰어논 게 제일 기억에 남음."},p.extra||""),
-      h("p",{class:"small muted"},CAP.sample?"아래 'AI로 내 대본 다시 쓰기'를 누르면 이 내용까지 반영해 대본을 새로 씁니다.":"이 칸은 AI로 대본을 쓸 때 반영됩니다. AI 기능은 claude.ai 버전에서만 쓸 수 있습니다.")),
+      h("p",{class:"small muted"},CAP.sample?"아래 'AI로 내 대본 다시 쓰기'를 누르면 이 내용까지 반영해 대본을 새로 씁니다."+(CAP.proxy?" "+AI_NOTE:""):"이 칸은 AI로 대본을 쓸 때 반영됩니다. AI 기능이 아직 연결되지 않았습니다.")),
     h("div",{class:"row"},
       h("button",{class:"primary",onclick:()=>{
         const c=collectProfile(); S.profile=Object.assign({},c,{saved:true}); save();
@@ -703,7 +716,7 @@ ${profileSummary()}
 [입력 원본]
 ${JSON.stringify(c).slice(0,3000)}`;
   try{
-    const r=await CAP.sample.json(prompt,{modelTier:"default"});
+    const r=await askAI(prompt,"scripts",{summary:profileSummary(),raw:c});
     const out={}; for(const [k] of MODEL_LIST){ if(r&&typeof r[k]==="string"&&r[k].trim()) out[k]=r[k].trim(); }
     if(!Object.keys(out).length) throw {code:"empty"};
     S.aiModels=out; save(); rerenderAll(); toast("AI가 내 대본을 새로 썼어요.");
@@ -831,6 +844,7 @@ function renderPractice(){
         h("button",{class:"primary",id:"anaBtn",onclick:()=>runFeedback(t,q,ta.value,result)},CAP.sample?"AI 첨삭 받기":"분량 분석하기"),
         h("button",{onclick:()=>{ta.value="";S.answers[key]="";save();resetTimer();result.innerHTML="";}},"지우기"),
         h("button",{class:"ghost",onclick:()=>{ const nx=P.idx+1<t.qs.length?P.idx+1:0; P.idx=nx; resetTimer(); renderPractice(); }},"다음 문제 →")),
+      CAP.proxy?h("p",{class:"small muted"},AI_NOTE):null,
       CAP.dict?null:h("p",{class:"small muted"},"이 브라우저에서는 음성 받아쓰기를 쓸 수 없어요. 크롬이나 엣지에서 열면 마이크로 답할 수 있습니다. 지금은 타이머를 켜고 소리 내어 말한 뒤, 기억나는 대로 적어 분석해 보세요.")),
     result,
     q[2]&&getModel(q[2])?h("div",{class:"card stack"},
@@ -904,7 +918,7 @@ ${q[1]}
 [학습자 답변]
 ${text.slice(0,4000)}`;
   try{
-    const r=await CAP.sample.json(prompt,{modelTier:"default"});
+    const r=await askAI(prompt,"answer",{type:q[0],question:q[1],answer:text.slice(0,4000),secs:P.secs,profile:hasProfile()?profileSummary():""});
     loading.remove(); box.append(aiCard(r,text));
     if(r&&r.level){ S.log[S.log.length-1].lvl=String(r.level).slice(0,6); save(); }
   }catch(e){
@@ -1042,7 +1056,7 @@ per는 1번 자기소개를 포함해 모든 문항에 대해 쓰라.
 
 ${body}`;
   try{
-    const r=await CAP.sample.json(prompt.slice(0,30000),{modelTier:"default"});
+    const r=await askAI(prompt.slice(0,30000),"mock",{mode:M.mode,items:rows.map(r=>({n:r.i+1,type:r.q[0],question:r.q[1],answer:(M.answers[r.i]||"").slice(0,1500),secs:r.a.secs||0}))});
     ld.remove();
     const arr=x=>Array.isArray(x)?x:[];
     box.append(h("div",{class:"card stack"},
@@ -1117,7 +1131,7 @@ function makeWebDict(){
 }
 
 /* ================= BOOT ================= */
-if(!window.claude||!window.claude.use){ CAP.dict=makeWebDict(); if(CAP.dict) bindDict(); }
+if(!window.claude||!window.claude.use){ CAP.dict=makeWebDict(); if(CAP.dict) bindDict(); if(AI_PROXY){ CAP.proxy=true; CAP.sample={proxy:true}; } }
 renderGuide(); renderBank(); renderRoadmap(); renderPractice(); renderMock(); renderMe(); route();
 
 (async()=>{

@@ -1,0 +1,23 @@
+name = "opic-im3-ai"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+workers_dev = true
+
+# Request bodies and model output are never logged by the code; keep platform logs off too.
+[observability]
+enabled = false
+
+[vars]
+# Only this site may call the Worker from a browser.
+ALLOWED_ORIGINS = "https://jyynet03.github.io"
+# Alias that tracks Google's current Flash model. Check the free tier for it in Google AI Studio.
+GEMINI_MODEL = "gemini-flash-latest"
+
+# Per-IP limit: 6 AI requests per minute.
+[[ratelimits]]
+name = "RL"
+namespace_id = "1001"
+simple = { limit = 6, period = 60 }
+
+# The key is NOT here. Set it as an encrypted secret:
+#   npx wrangler@4 secret put GEMINI_API_KEY

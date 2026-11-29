@@ -12,3 +12,28 @@
 진도는 브라우저(localStorage)에 저장됩니다. 서버 없이 `index.html` 하나로 동작합니다.
 
 시험 구성과 서베이 조합은 공식 발표가 아니라 수험 후기와 공개 자료를 바탕으로 정리한 것입니다. 분량 분석 결과는 연습용 추정치입니다.
+
+## AI 첨삭 (Gemini) 구조와 보안
+
+```
+브라우저 (GitHub Pages)  ──{task, data}──▶  Cloudflare Worker  ──API 키──▶  Google Gemini
+                                            (키는 여기에만, 암호화된 secret)
+```
+
+- **API 키는 저장소와 페이지 어디에도 없습니다.** Cloudflare Worker의 암호화된 secret(`GEMINI_API_KEY`)으로만 보관합니다. 정적 페이지에 넣은 키는 암호화하거나 난독화해도 브라우저 개발자 도구로 꺼낼 수 있기 때문입니다.
+- **페이지는 프롬프트를 보낼 수 없습니다.** `answer`, `mock`, `scripts` 세 가지 작업 이름과 데이터만 보내고, 프롬프트는 Worker가 만듭니다. 그래서 이 주소를 아무 용도로나 쓰는 Gemini 중계기로 악용할 수 없습니다.
+- 허용된 출처(`https://jyynet03.github.io`)만 브라우저에서 호출할 수 있고, IP당 1분 6회로 제한하며, 모든 입력 길이를 자릅니다.
+- 요청 내용과 모델 응답은 로그로 남기거나 저장하지 않습니다.
+- **결제를 연결하지 않은 Google 프로젝트의 키를 쓰세요.** 그러면 누가 남용해도 무료 한도에서 멈출 뿐 요금이 나가지 않습니다.
+- Gemini 무료 사용분은 Google이 서비스 개선에 쓸 수 있으므로, 사이트에 개인정보를 적지 말라고 안내합니다.
+
+### 배포
+
+```bash
+cd worker
+npx wrangler@4 login
+npx wrangler@4 deploy
+npx wrangler@4 secret put GEMINI_API_KEY   # 프롬프트에 키를 붙여 넣기 (파일이나 명령어 인자로 넣지 않기)
+```
+
+키가 유출됐다고 의심되면 Google AI Studio에서 키를 삭제하고 새로 만든 뒤 `secret put`을 다시 실행하세요.
