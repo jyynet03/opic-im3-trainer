@@ -76,26 +76,44 @@ per는 1번 자기소개를 포함해 모든 문항에 대해 쓰라.
 ${body}`;
 }
 
+// Script questions are a server-side whitelist; the page only says which keys it needs.
+const SCRIPT_Q = {
+  intro: "Tell me a little bit about yourself.",
+  home: "Tell me about the place where you live. What does it look like?",
+  movie: "Tell me about the most memorable movie you have seen. (과거 경험)",
+  park: "What do you usually do when you go to the park? (루틴)",
+  travel: "Tell me about a memorable trip you took. (과거 경험)",
+  episode: "Tell me about a memorable experience you had while doing one of your activities. (과거 경험, 학습자 정보의 '기억에 남는 일'을 쓴다)",
+  r_concert: "What do you usually do when you go to a concert or a show? (루틴)",
+  r_beach: "What do you usually do at the beach? (루틴)",
+  r_cafe: "When do you usually go to cafes, and what do you do there? (루틴)",
+  r_shopping: "Tell me about your shopping habits. (루틴)",
+  r_tv: "When and how do you usually watch TV? (루틴)",
+  r_music: "When and where do you usually listen to music? (루틴)",
+  r_cook: "Tell me how you usually cook a meal. (루틴)",
+  r_walk: "Tell me about your jogging or walking routine. (루틴)",
+  r_gym: "What do you usually do at the gym? (루틴)",
+  r_bike: "Tell me about your typical bike ride. (루틴)",
+  r_stay: "Describe a typical day of your vacation at home. (루틴)",
+  rp_ask: "이번 주말 친구와 영화를 보려고 극장에 전화해 질문 3~4개 하기.",
+  rp_solve: "극장에 갔더니 표가 매진. 친구에게 전화해 상황 설명하고 대안 2~3개 제시.",
+  ava: "Ava가 \"I live in an apartment, too. Ask me three or four questions about my home.\"이라고 함. Ava에게 질문 3~4개.",
+};
 function promptScripts(d) {
   let raw = "";
   try { raw = JSON.stringify(d.raw && typeof d.raw === "object" ? d.raw : {}).slice(0, 3000); } catch { raw = ""; }
+  let keys = (Array.isArray(d.keys) ? d.keys : []).filter((k) => typeof k === "string" && SCRIPT_Q[k]);
+  keys = [...new Set(keys)].slice(0, 20);
+  if (!keys.length) keys = ["intro", "home", "rp_ask", "rp_solve", "ava"];
   return `너는 OPIc 대비 영어 스피킹 코치다. 아래 학습자의 실제 정보를 바탕으로, 학습자가 시험에서 '자기 이야기'로 말할 답변 대본을 영어로 써라.
 조건:
-- IM3~IH 수준, 각 대본 10~14문장. 한국인 학습자가 실제로 말할 법한 쉬운 구어체. well, actually, you know 같은 표현을 조금 섞는다.
-- 연결어를 다양하게 쓰고, 경험 문제(movie, travel)는 과거형을 끝까지 유지한다.
-- 학습자 정보와 어긋나는 사실을 절대 지어내지 마라(예: 친구와 산다면 혼자 산다고 쓰지 말 것, 학생이면 졸업했다고 쓰지 말 것). 정보가 없는 디테일은 평범하고 그럴듯하게 채운다.
+- IM3~IH 수준, 각 대본 10~14문장. 한국인 학습자가 실제로 말할 법한 쉬운 구어체. well, actually, you know 같은 표현을 조금 섞는다. 어려운 단어는 피한다.
+- 연결어를 다양하게 쓰고, 경험 문제는 과거형을 끝까지 유지한다.
+- 학습자 정보와 어긋나는 사실을 절대 지어내지 마라. 학습자가 하지 않는 활동(실제로 하는 활동 목록에 없는 것)을 한다고 쓰지 마라. 정보가 없는 디테일은 평범하고 그럴듯하게 채운다. [대괄호]로 비어 있는 값은 그대로 [대괄호]로 남긴다.
 - 한국어로 적힌 정보는 자연스러운 영어로 옮겨 쓴다.
-- 너무 완벽하거나 어려운 단어는 피한다. 외운 티가 덜 나게.
 문항:
-intro: Tell me a little bit about yourself.
-home: Tell me about the place where you live. What does it look like?
-park: What do you usually do when you go to the park? (루틴)
-movie: Tell me about the most memorable movie you have seen. (과거 경험)
-travel: Tell me about a memorable trip you took. (과거 경험)
-rp_ask: 이번 주말 친구와 영화를 보려고 극장에 전화해 질문 3~4개 하기.
-rp_solve: 극장에 갔더니 표가 매진. 친구에게 전화해 상황 설명하고 대안 2~3개 제시.
-ava: Ava가 "I live in an apartment, too. Ask me three or four questions about my home."이라고 함. Ava에게 질문 3~4개.
-JSON 하나로만 답하라: {"intro":"","home":"","park":"","movie":"","travel":"","rp_ask":"","rp_solve":"","ava":""}
+${keys.map((k) => k + ": " + SCRIPT_Q[k]).join("\n")}
+JSON 하나로만 답하라. 키는 위 문항 이름 그대로: {${keys.map((k) => '"' + k + '":""').join(",")}}
 
 [학습자 정보 요약]
 ${str(d.summary, 2000)}
