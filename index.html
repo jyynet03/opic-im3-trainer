@@ -191,6 +191,14 @@ th{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.04em}
       <a href="#bank">표현 뱅크</a>
       <a href="#roadmap">유학생 로드맵</a>
     </nav>
+    <label class="small" style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap">듣기 속도
+      <select id="speedSel" style="width:auto;padding:4px 8px" aria-label="듣기 속도">
+        <option value="0.7">아주 느리게</option>
+        <option value="0.8">느리게</option>
+        <option value="0.9">조금 느리게</option>
+        <option value="1">보통 (시험 속도)</option>
+      </select>
+    </label>
   </div>
 </header>
 
@@ -846,18 +854,22 @@ function dayIndex(){ if(!S.start) return 0; const a=new Date(S.start+"T00:00:00"
 function fmt(s){s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");}
 function findQ(topicId,idx){const t=TOPICS.find(x=>x.id===topicId);return t?{t,q:t.qs[idx]}:null;}
 
+/* listening speed: 0.7–1 (the Claude voice accepts 0.7–1.5; the browser voice any value) */
+let SPEED=0.8; try{ const v=parseFloat(localStorage.getItem("opic-speed")); if(v>=0.7&&v<=1) SPEED=v; }catch(e){}
+(function(){ const sel=document.getElementById("speedSel"); if(!sel) return; sel.value=String(SPEED);
+  sel.addEventListener("change",()=>{ SPEED=parseFloat(sel.value)||0.8; try{localStorage.setItem("opic-speed",String(SPEED));}catch(e){} try{CAP.tts&&CAP.tts.setRate&&CAP.tts.setRate(SPEED);}catch(e){} toast(SPEED<1?"듣기 속도를 낮췄어요. 시험 전 마지막 며칠은 '보통'으로 들어 보세요.":"시험과 같은 보통 속도로 들려 드려요."); }); })();
 /* speak: Claude voice when offered, browser voice when the capability is absent */
 let speakingBtn=null;
 async function speak(text,btn){
   if(CAP.tts){
-    try{ if(btn){btn.disabled=true;} await CAP.tts.speak(text,{language:"en",voice:"airy"}); }
+    try{ if(btn){btn.disabled=true;} await CAP.tts.speak(text,{language:"en",voice:"airy",rate:SPEED}); }
     catch(e){ if(e&&e.code==="not_granted"){CAP.tts=null;toast("읽어 주기가 꺼져 있어요. 문장을 눈으로 확인하세요.");} else if(e&&e.code==="no_gesture"){toast("버튼을 한 번 더 눌러 주세요.");} }
     finally{ if(btn) btn.disabled=false; }
     return;
   }
   if("speechSynthesis" in window){
     speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(text); u.lang="en-US"; u.rate=0.95; speechSynthesis.speak(u);
+    const u=new SpeechSynthesisUtterance(text); u.lang="en-US"; u.rate=SPEED; speechSynthesis.speak(u);
   } else toast("이 브라우저는 읽어 주기를 지원하지 않아요.");
 }
 function stopSpeak(){ try{CAP.tts&&CAP.tts.stop();}catch(e){} try{speechSynthesis.cancel();}catch(e){} }
@@ -1352,6 +1364,19 @@ function renderPractice(){
       h("div",{class:"row"},h("h3",null,related?"관련 내 대본":"내 대본"),related?h("span",{class:"chip warn"},"같은 주제의 다른 질문용"):null,/\[[^\]]+\]/.test(model.text)?h("span",{class:"chip warn"},"빈칸 있음"):null),
       h("div",{class:"row"},h("button",{class:"small",onclick:(e)=>speak(model.text.slice(0,1990),e.currentTarget)},"▶ 듣고 따라 하기"),h("button",{class:"ghost small",onclick:stopSpeak},"■"))),
     h("div",{class:"row",role:"group","aria-label":"외우기 보기 방식"},memoBtn("full","전체 보기"),memoBtn("cue","첫 글자만"),memoBtn("hide","가리기")),
+    (()=>{ // one sentence at a time: listen, pause, say it yourself, then the next
+      const sents=model.text.split(/(?<=[.!?])\s+/).map(x=>x.trim()).filter(Boolean); let i=0;
+      const line=h("p",{class:"en",style:"margin:0;padding:8px 10px;border-radius:8px;background:var(--sunk)"},"");
+      const pos=h("span",{class:"small muted mono"},"");
+      const show=()=>{ line.textContent=sents[i]||""; pos.textContent=(i+1)+" / "+sents.length; };
+      const next=h("button",{class:"small primary",onclick:(e)=>{ show(); speak(sents[i],e.currentTarget); i=Math.min(i+1,sents.length-1); }},"▶ 한 문장 듣기");
+      const again=h("button",{class:"small",onclick:(e)=>{ i=Math.max(0,i-1); show(); speak(sents[i],e.currentTarget); i=Math.min(i+1,sents.length-1); }},"↺ 다시");
+      const reset=h("button",{class:"ghost small",onclick:()=>{ i=0; show(); }},"처음부터");
+      show();
+      return h("details",null,h("summary",{class:"small",style:"cursor:pointer;font-weight:700"},"한 문장씩 끊어 듣고 따라 말하기"),
+        h("div",{class:"stack",style:"gap:8px;margin-top:8px"},h("p",{class:"small muted"},"한 문장을 듣고, 멈춘 상태에서 소리 내어 따라 말한 뒤 다음 문장으로 넘어가세요. 속도는 위쪽 '듣기 속도'에서 바꿀 수 있어요."),
+          line,h("div",{class:"row"},next,again,reset,pos)));
+    })(),
     memoBody,
     h("p",{class:"small muted"},related?"이 질문에 딱 맞는 대본은 아직 없어서, 같은 주제의 내 대본을 보여 줘요. 아래 '한국어로 내 답 쓰고 영어 대본 받기'로 이 질문용 대본을 만들면 여기에 바로 나옵니다.":"외우는 순서: 전체 보기로 3번 따라 읽기 → 첫 글자만 보고 말하기 → 가리고 말하기. 문장을 토씨까지 똑같이 읊기보다 순서와 핵심 표현을 기억해서 매번 조금씩 다르게 말하세요.")):null;
   if(mineCard) paint();
