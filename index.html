@@ -664,7 +664,6 @@ function withPhrase(p,w){ return {friends:"with my friends",mate:p.live==="frien
    koSeed: the learner's own Korean notes for that script (pre-filled into "한국어로 쓰고 영어로 바꾸기"). */
 function myScripts(p){
   p=Object.assign({},p||prof());
-  if(p.surveyStudent==="no5"&&["graduating","enrolled","leave"].includes(p.status)) s+=", 서베이 학생 여부는 '아니요'로 답함(자기소개에서는 사실대로 학생이라고 말해도 됨)";
   if(p.surveyLive==="alone"&&p.live!=="alone") p.live="alone"; // answer the way the survey says
   const ht=HT[p.htype]||"[an apartment / a house]";
   const kind=t=>/\[[^\]]+\]/.test(t)?"blank":"mine";
@@ -794,6 +793,7 @@ function profileSummary(){
   const notes=[["성격",p.pers==="custom"?p.persCustom:""],["좋아하는 곳",p.fav==="custom"?p.favCustom:""],["집",p.homeCustom],["공원에서 하는 것",p.acts.includes("park")?p.parkCustom:""],["영화가 기억에 남는 이유",p.acts.includes("movie")&&p.movieWhy==="custom"?p.movieCustom:""],["여행에서 있었던 일",(p.acts.includes("domestic")||p.acts.includes("abroad"))&&p.tripEvent==="custom"?p.tripCustom:""]].filter(x=>x[1]);
   if(notes.length) s+=", "+notes.map(x=>x[0]+": "+x[1]).join(", ");
   if(p.surveyLive==="alone"&&p.live!=="alone") s+=", 서베이에는 '홀로 거주'로 답함: 집·자기소개 대본은 혼자 사는 기준으로 쓰고 같이 사는 사람은 언급하지 말 것";
+  if(p.surveyStudent==="no5"&&["graduating","enrolled","leave"].includes(p.status)) s+=", 서베이 학생 여부는 '아니요'로 답함(자기소개에서는 사실대로 학생이라고 말해도 됨)";
   if(p.extra) s+=`, 추가 이야기: ${p.extra}`;
   return s;
 }
