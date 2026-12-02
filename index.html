@@ -282,7 +282,7 @@ const TOPICS = [
   ["desc","You indicated that you like riding a bike. Where do you usually ride, and why do you like that place?"],
   ["routine","Tell me about your typical bike ride, from start to finish."],
   ["past","Tell me about a memorable experience you had while riding a bike."]]},
- {id:"homefit",cat:"survey",ko:"홈트",qs:[
+ {id:"homefit",cat:"gen",ko:"헬스 (홈트로 답하기)",qs:[
   ["desc","You indicated that you exercise at home. Where in your home do you work out, and what do you use for your workouts?"],
   ["routine","Tell me about your home workout routine. When do you do it, and what exercises do you usually do?"],
   ["past","Tell me how you first started working out at home. Why did you start, and how has it changed since then?"]]},
@@ -378,33 +378,104 @@ ava:`Oh, you live in an apartment, too? That's cool. I have some questions about
 };
 
 /* ================= MY STORY (profile → personal scripts) ================= */
-/* Activities = background-survey items. Only what the learner checks is used anywhere (scripts, survey, plan, mock). */
+/* Background survey items, Parts 4–7, worded as on the OPIc survey screen (2026 test-taker sources).
+   Only what the learner checks is used anywhere (scripts, survey, plan, mock).
+   topic = question bank; items without a dedicated bank get a generated one ("g_" + id). */
 const ACTS=[
- {id:"movie",sec:"여가",ko:"영화 보기",topic:"movie",en:"watching movies",ing:"at a movie theater"},
- {id:"show",sec:"여가",ko:"공연 보기",topic:"concert",en:"watching performances",ing:"at a show"},
+ {id:"movie",sec:"여가",ko:"영화보기",topic:"movie",en:"watching movies",ing:"at a movie theater"},
+ {id:"club",sec:"여가",ko:"클럽/나이트클럽 가기",en:"going to clubs",ing:"at a club"},
+ {id:"show",sec:"여가",ko:"공연보기",topic:"concert",en:"watching performances",ing:"at a show"},
  {id:"concert",sec:"여가",ko:"콘서트 보기",topic:"concert",en:"going to concerts",ing:"at a concert"},
+ {id:"museum",sec:"여가",ko:"박물관 가기",en:"going to museums",ing:"at a museum"},
  {id:"park",sec:"여가",ko:"공원 가기",topic:"park",en:"going to the park",ing:"at the park"},
+ {id:"camping",sec:"여가",ko:"캠핑하기",en:"going camping",ing:"on a camping trip"},
  {id:"beach",sec:"여가",ko:"해변 가기",topic:"beach",en:"going to the beach",ing:"at the beach"},
- {id:"cafe",sec:"여가",ko:"카페·커피 전문점 가기",topic:"cafe",en:"going to cafes",ing:"at a cafe"},
+ {id:"sports",sec:"여가",ko:"스포츠 관람",en:"watching sports games",ing:"watching a game at a stadium"},
+ {id:"renovate",sec:"여가",ko:"주거 개선",en:"fixing up and decorating my home",ing:"redecorating my room"},
+ {id:"bar",sec:"여가",ko:"술집/바에 가기",en:"going to bars",ing:"at a bar"},
+ {id:"cafe",sec:"여가",ko:"카페/커피 전문점 가기",topic:"cafe",en:"going to cafes",ing:"at a cafe"},
+ {id:"game",sec:"여가",ko:"게임하기",en:"playing games",ing:"playing games online"},
+ {id:"billiards",sec:"여가",ko:"당구 치기",en:"playing pool",ing:"playing pool"},
+ {id:"chess",sec:"여가",ko:"체스",en:"playing chess",ing:"playing chess"},
+ {id:"sns",sec:"여가",ko:"SNS 글 올리기",en:"posting on social media",ing:"posting on social media"},
+ {id:"texting",sec:"여가",ko:"친구들과 문자 하기",en:"texting with my friends",ing:"texting with my friends"},
+ {id:"exam",sec:"여가",ko:"시험 대비 과정 수강",en:"taking test prep classes",ing:"at a test prep class"},
+ {id:"news",sec:"여가",ko:"뉴스 보거나 듣기",en:"watching or listening to the news",ing:"watching the news"},
+ {id:"tv",sec:"여가",ko:"TV 시청",topic:"tv",en:"watching TV",ing:"watching TV at home"},
+ {id:"reality",sec:"여가",ko:"리얼리티 쇼 보기",topic:"tv",en:"watching reality shows",ing:"watching a reality show"},
+ {id:"cookshow",sec:"여가",ko:"요리 관련 프로그램 시청",topic:"tv",en:"watching cooking shows",ing:"watching a cooking show"},
  {id:"shopping",sec:"여가",ko:"쇼핑하기",topic:"shopping",en:"shopping",ing:"shopping at a mall"},
- {id:"tv",sec:"여가",ko:"TV·드라마 보기",topic:"tv",en:"watching TV shows",ing:"watching TV at home"},
+ {id:"drive",sec:"여가",ko:"차 드라이브 하기",en:"going for a drive",ing:"on a drive"},
+ {id:"jobhunt",sec:"여가",ko:"구직 활동",en:"looking for a job",ing:"at a job interview"},
+ {id:"volunteer",sec:"여가",ko:"자원 봉사",en:"volunteering",ing:"volunteering"},
+ {id:"readkids",sec:"취미",ko:"아이에게 책 읽어주기",en:"reading books to kids",ing:"reading a book to a child"},
  {id:"music",sec:"취미",ko:"음악 감상하기",topic:"music",en:"listening to music",ing:"listening to music on the subway"},
+ {id:"instrument",sec:"취미",ko:"악기 연주하기",en:"playing an instrument",ing:"practicing my instrument"},
+ {id:"sing",sec:"취미",ko:"혼자 노래 부르거나 합창하기",en:"singing",ing:"singing at a karaoke room"},
+ {id:"dance",sec:"취미",ko:"춤추기",en:"dancing",ing:"dancing"},
+ {id:"writing",sec:"취미",ko:"글쓰기",en:"writing",ing:"writing in my journal"},
+ {id:"drawing",sec:"취미",ko:"그림 그리기",en:"drawing",ing:"drawing"},
  {id:"cook",sec:"취미",ko:"요리하기",topic:"cook",en:"cooking",ing:"cooking at home"},
+ {id:"pet",sec:"취미",ko:"애완동물 키우기",en:"taking care of my pet",ing:"walking my pet"},
+ {id:"reading",sec:"취미",ko:"독서",en:"reading books",ing:"reading a book"},
+ {id:"stock",sec:"취미",ko:"주식 투자",en:"investing in stocks",ing:"checking the stock market"},
+ {id:"newspaper",sec:"취미",ko:"신문 읽기",en:"reading the newspaper",ing:"reading the newspaper"},
+ {id:"travelblog",sec:"취미",ko:"여행 관련 잡지나 블로그 글 읽기",en:"reading travel blogs",ing:"reading a travel blog"},
+ {id:"photo",sec:"취미",ko:"사진 촬영하기",en:"taking photos",ing:"taking photos"},
+ {id:"basketball",sec:"운동",ko:"농구",en:"playing basketball",ing:"playing basketball"},
+ {id:"baseball",sec:"운동",ko:"야구/소프트볼",en:"playing baseball",ing:"playing baseball"},
+ {id:"soccer",sec:"운동",ko:"축구",en:"playing soccer",ing:"playing soccer"},
+ {id:"football",sec:"운동",ko:"미식축구",en:"playing football",ing:"playing football"},
+ {id:"hockey",sec:"운동",ko:"하키",en:"playing hockey",ing:"playing hockey"},
+ {id:"cricket",sec:"운동",ko:"크리켓",en:"playing cricket",ing:"playing cricket"},
+ {id:"golf",sec:"운동",ko:"골프",en:"playing golf",ing:"playing golf"},
+ {id:"volleyball",sec:"운동",ko:"배구",en:"playing volleyball",ing:"playing volleyball"},
+ {id:"tennis",sec:"운동",ko:"테니스",en:"playing tennis",ing:"playing tennis"},
+ {id:"badminton",sec:"운동",ko:"배드민턴",en:"playing badminton",ing:"playing badminton"},
+ {id:"pingpong",sec:"운동",ko:"탁구",en:"playing table tennis",ing:"playing table tennis"},
+ {id:"swim",sec:"운동",ko:"수영",en:"swimming",ing:"swimming"},
+ {id:"bike",sec:"운동",ko:"자전거",topic:"bike",en:"riding my bike",ing:"riding my bike"},
+ {id:"ski",sec:"운동",ko:"스키/스노보드",en:"skiing and snowboarding",ing:"skiing"},
+ {id:"skate",sec:"운동",ko:"아이스 스케이트",en:"ice skating",ing:"ice skating"},
  {id:"jog",sec:"운동",ko:"조깅",topic:"walk",en:"jogging",ing:"jogging"},
  {id:"walk",sec:"운동",ko:"걷기",topic:"walk",en:"going for walks",ing:"taking a walk"},
- {id:"gym",sec:"운동",ko:"헬스",topic:"gym",en:"working out at the gym",ing:"working out at the gym"},
- {id:"bike",sec:"운동",ko:"자전거",topic:"bike",en:"riding my bike",ing:"riding my bike"},
- {id:"homefit",sec:"운동",ko:"홈트 (집에서 운동)",survey:"홈트 → 서베이에서는 헬스·요가 등 가장 가까운 항목",topic:"homefit",en:"working out at home",ing:"working out at home"},
+ {id:"yoga",sec:"운동",ko:"요가",en:"doing yoga",ing:"doing yoga"},
+ {id:"hiking",sec:"운동",ko:"하이킹/트레킹",en:"hiking",ing:"hiking"},
+ {id:"fishing",sec:"운동",ko:"낚시",en:"fishing",ing:"fishing"},
+ {id:"gym",sec:"운동",ko:"헬스",topic:"gym",en:"working out",ing:"working out"},
+ {id:"taekwondo",sec:"운동",ko:"태권도",en:"doing taekwondo",ing:"doing taekwondo"},
+ {id:"exclass",sec:"운동",ko:"운동 수업 수강하기",en:"taking exercise classes",ing:"at an exercise class"},
+ {id:"noex",sec:"운동",ko:"운동을 전혀 하지 않음",en:"",ing:""},
+ {id:"bizd",sec:"휴가",ko:"국내 출장",en:"going on business trips in Korea",ing:"on a business trip"},
+ {id:"biza",sec:"휴가",ko:"해외 출장",en:"going on business trips abroad",ing:"on a business trip abroad"},
+ {id:"stay",sec:"휴가",ko:"집에서 보내는 휴가",topic:"stay",en:"relaxing at home on vacation",ing:"at home during my vacation"},
  {id:"domestic",sec:"휴가",ko:"국내 여행",topic:"travel",en:"traveling around Korea",ing:"on a trip in Korea"},
- {id:"abroad",sec:"휴가",ko:"해외 여행",topic:"travel",en:"traveling abroad",ing:"on a trip abroad"},
- {id:"stay",sec:"휴가",ko:"집에서 보내는 휴가",topic:"stay",en:"relaxing at home on vacation",ing:"at home during my vacation"}
+ {id:"abroad",sec:"휴가",ko:"해외 여행",topic:"travel",en:"traveling abroad",ing:"on a trip abroad"}
 ];
+const SEC_MIN={"여가":2,"취미":1,"운동":1,"휴가":1};
 const DEFAULT_ACTS=["movie","show","concert","park","beach","cafe","music","jog","walk","domestic","abroad","stay"];
 const actById=id=>ACTS.find(a=>a.id===id);
+/* question bank of an activity; 헬스 done at home is answered as a home workout */
+function actTopic(a){ if(a.id==="gym"&&S&&S.profile&&S.profile.exPlace==="home") return "homefit"; return a.topic||("g_"+a.id); }
+/* generated question sets for survey items that have no dedicated bank */
+ACTS.forEach(a=>{
+  if(a.topic) return;
+  const id="g_"+a.id; if(TOPICS.some(t=>t.id===id)) return;
+  const qs=a.id==="noex"?[
+    ["desc","You indicated in the survey that you don't exercise. Why don't you exercise, and what do you do to stay healthy instead?"],
+    ["routine","What do you usually do in your free time instead of exercising?"],
+    ["past","Have you ever tried to start exercising? Tell me what happened."]]:[
+    ["desc","You indicated in the survey that you enjoy "+a.en+". Tell me about it. When did you start, and why do you like it?"],
+    ["routine","Tell me about your routine for "+a.en+". When, where, and with whom do you usually do it?"],
+    ["past","Tell me about a memorable experience you had while "+a.en+". What happened, and why was it memorable?"]];
+  TOPICS.push({id,cat:"gen",ko:a.ko,qs});
+});
 
-const P_DEF={name:"",age:"",status:"graduating",major:"",job:"",live:"friend",mate:"",mateG:"",area:"",htype:"apartment",rooms:"two",fav:"room",since:"",pers:"outgoing",acts:[],park:"",parkFreq:"two or three times a week",parkWith:"friends",movie:"",movieAbout:"",movieWhen:"last year",movieWith:"my friend",movieWhy:"touching",trip:"",tripWhen:"Last summer",tripWith:"my two best friends",tripDays:"three days",tripEvent:"rain",epAct:"",epWhen:"last year",epWith:"friends",epEvent:"rain",extra:""};
+
+const P_DEF={name:"",age:"",status:"graduating",major:"",job:"",live:"friend",mate:"",mateG:"",exPlace:"gym",area:"",htype:"apartment",rooms:"two",fav:"room",since:"",pers:"outgoing",acts:[],park:"",parkFreq:"two or three times a week",parkWith:"friends",movie:"",movieAbout:"",movieWhen:"last year",movieWith:"my friend",movieWhy:"touching",trip:"",tripWhen:"Last summer",tripWith:"my two best friends",tripDays:"three days",tripEvent:"rain",epAct:"",epWhen:"last year",epWith:"friends",epEvent:"rain",extra:""};
 const OPT={
  status:[["graduating","대학생, 내년 졸업 예정"],["enrolled","대학생 (재학 중)"],["leave","휴학 중"],["graduated","졸업함 (취업 준비 등)"],["working","직장인"]],
+ exPlace:[["gym","헬스장에서"],["home","집에서 (홈트)"]],
  mateG:[["","정하지 않음 (이름으로만 부르기)"],["he","남자 (he)"],["she","여자 (she)"]],
  live:[["friend","친구·룸메이트와 함께"],["alone","혼자"],["family","가족과 함께"],["dorm","기숙사"]],
  htype:[["apartment","아파트"],["officetel","오피스텔·원룸"],["villa","빌라"],["house","주택"]],
@@ -471,11 +542,13 @@ const SCRIPT_Q={
  r_bike:"Tell me about your typical bike ride. (루틴)",
  r_stay:"Describe a typical day of your vacation at home. (루틴)",
  r_homefit:"Tell me about your home workout routine. (루틴)",
+ r_g_noex:"You indicated that you don't exercise. Why not, and what do you do to stay healthy instead?",
  rp_ask:"이번 주말 친구와 영화를 보려고 극장에 전화해 질문 3~4개 하기.",
  rp_solve:"극장에 갔더니 표가 매진. 친구에게 전화해 상황 설명하고 대안 2~3개 제시.",
  ava:"Ava가 \"I live in an apartment, too. Ask me three or four questions about my home.\"이라고 함. Ava에게 질문 3~4개."
 };
 
+ACTS.forEach(a=>{ if(!a.topic&&a.id!=="noex") SCRIPT_Q["r_g_"+a.id]="Tell me about your routine for "+a.en+". (루틴, 학습자가 [대괄호]를 채우지 않았으면 그대로 둔다)"; });
 /* topics the learner does NOT do: say so honestly in English, then bridge to what they do */
 const NEG={
  movie:["I don't really go to the movies that often","watching movies at a theater"],
@@ -504,7 +577,7 @@ function noScript(topic,p){
 function hasProfile(){return !!(S.profile&&S.profile.saved);}
 function myActs(){ const a=hasProfile()&&Array.isArray(S.profile.acts)?S.profile.acts:DEFAULT_ACTS; return ACTS.filter(x=>a.includes(x.id)).map(x=>x.id); }
 function hasAct(id){ return myActs().includes(id); }
-function myTopics(){ const out=[]; for(const id of myActs()){ const t=actById(id).topic; if(!out.includes(t)) out.push(t); } return out; }
+function myTopics(){ const out=[]; for(const id of myActs()){ const t=actTopic(actById(id)); if(!out.includes(t)) out.push(t); } return out; }
 function prof(){
   const p=Object.assign({},P_DEF,S.profile||{});
   /* blank fields: the example person's values before a profile exists; afterwards visible [brackets], never a made-up fact */
@@ -513,7 +586,7 @@ function prof(){
     :{name:"Minji",age:"twenty-three",major:"business",mate:p.live==="family"?"my parents":"Jiwoo",area:"Seoul",since:"two years",park:"Han River Park",movie:"Interstellar",trip:"Jeju Island"};
   for(const k in d) if(!String(p[k]||"").trim()) p[k]=d[k];
   if(!Array.isArray(p.acts)||!hasProfile()) p.acts=myActs();
-  if(!p.epAct||!p.acts.includes(p.epAct)) p.epAct=p.acts[0]||"";
+  if(!p.epAct||!p.acts.includes(p.epAct)||!actById(p.epAct).ing) p.epAct=(p.acts.find(id=>actById(id).ing)||"");
   return p;
 }
 function cap1(s){s=String(s||"");return s.charAt(0).toUpperCase()+s.slice(1);}
@@ -534,7 +607,7 @@ function myScripts(p){
     family:`I live with ${p.mate} in ${ht} in ${p.area}.`,
     dorm:`I live in a dormitory at my school in ${p.area}.`}[p.live];
   const pers=PERS[p.pers]||PERS.outgoing;
-  const hob=p.acts.map(id=>actById(id).en).filter((v,i,a)=>a.indexOf(v)===i);
+  const hob=p.acts.map(id=>actById(id).en).filter((v,i,a)=>v&&a.indexOf(v)===i);
   const hobLine=hob.length>=2?`in my free time, I really enjoy ${hob[0]} and ${hob[1]}.`:hob.length===1?`in my free time, I really enjoy ${hob[0]}.`:`in my free time, I just like to relax at home.`;
   const intro=`Hi Ava, my name is ${p.name}, and I'm ${p.age} years old. ${status} ${live} These days, I'm pretty busy, but ${hobLine} I think I'm kind of an ${pers[0]} person, so ${pers[1]}. Anyway, I'm a little nervous today, but I'll do my best. That's a little about me. Thank you.`.replace("kind of an c","kind of a c");
   const fav=FAV[p.fav]||FAV.room;
@@ -559,16 +632,23 @@ function myScripts(p){
   if(p.epAct){
     const a=actById(p.epAct), e=EP_EVENTS[p.epEvent]||EP_EVENTS.rain, solo=p.epWith==="alone";
     const we=s=>solo?s.replace(/\bwe\b/g,"I").replace(/\bWe\b/g,"I"):s;
-    list.push(["episode","기억에 남는 경험 ("+a.ko+")",a.topic,2,we(`Oh, that reminds me of something that happened ${p.epWhen}. I was ${a.ing} ${withPhrase(p,p.epWith)}. At first, everything was fine. But suddenly, ${e[0]}. I was so ${e[1]}. I didn't know what to do. So ${e[2]}, and luckily, ${e[3]}. Looking back, it's a funny memory now. Since then, I always ${e[4]}. So that's one of my most memorable experiences.`)]);
+    list.push(["episode","기억에 남는 경험 ("+a.ko+")",actTopic(a),2,we(`Oh, that reminds me of something that happened ${p.epWhen}. I was ${a.ing} ${withPhrase(p,p.epWith)}. At first, everything was fine. But suddenly, ${e[0]}. I was so ${e[1]}. I didn't know what to do. So ${e[2]}, and luckily, ${e[3]}. Looking back, it's a funny memory now. Since then, I always ${e[4]}. So that's one of my most memorable experiences.`)]);
   }
   const done=new Set(["movie","park","travel"]);
   for(const t of myTopics()){
+    if(!done.has(t)&&!ROUTINES[t]&&t.startsWith("g_")){
+      const a=actById(t.slice(2)); if(!a) continue;
+      const txt=a.id==="noex"
+        ?`Well, to be honest, I don't really exercise these days. It's not that I don't want to. I'm just so busy, and I always feel tired at the end of the day. Instead, I try to stay healthy in small ways. For example, I take the stairs instead of the elevator, and I try to eat more vegetables. I also walk a lot when I go out. I know I should exercise more, so maybe I'll start something easy someday. So yeah, I'm not a very active person, but I'm trying.`
+        :`Well, I really enjoy ${a.en}. I usually do it [how often], mostly [when]. Most of the time, I do it [where] with [who]. First, I [first step]. Then, I [next step]. After that, I [last step]. The best part is that [why you like it]. It really helps me relax and forget about stress. So yeah, that's what I usually do.`;
+      list.push(["r_"+t,a.ko+(a.id==="noex"?"":" 루틴"),t,1,txt]); continue;
+    }
     if(done.has(t)||!ROUTINES[t]) continue;
     const [title,topic,txt]=ROUTINES[t];
     const walk=p.acts.includes("jog")&&p.acts.includes("walk")?"go for a walk or a jog":p.acts.includes("jog")?"go jogging":"go for a walk";
     list.push(["r_"+t,title,topic,1,txt.replace("__WALK__",walk)]);
   }
-  const ownT=[]; for(const id of p.acts){ const t=actById(id).topic; if(!ownT.includes(t)) ownT.push(t); }
+  const ownT=[]; for(const id of p.acts){ const t=actTopic(actById(id)); if(!ownT.includes(t)) ownT.push(t); }
   ["park","concert","movie","beach","cafe","travel","music","walk","tv","shopping","cook","gym","bike","homefit","stay"].filter(t=>!ownT.includes(t)).slice(0,2)
     .forEach(t=>{ const tp=TOPICS.find(x=>x.id===t); list.push(["no_"+t,"안 하는 주제 말하기 ("+(tp?tp.ko:t)+")",t,0,noScript(t,p)]); });
   list.push(["rp_ask","롤플레이 질문하기","rp_movie",0,MODELS.rp_ask],["rp_solve","롤플레이 문제해결","rp_movie",1,MODELS.rp_solve],
@@ -655,6 +735,13 @@ const KEY="opic-im3-v1";
 function freshState(){return {start:null,checks:{},log:[],lt:{},answers:{},updated:0}}
 let S=freshState();
 try{const raw=localStorage.getItem(KEY); if(raw) S=Object.assign(freshState(),JSON.parse(raw));}catch(e){}
+/* older versions stored ids that are not survey items ("homefit") */
+function migrateState(){
+  const p=S.profile; if(!p||!Array.isArray(p.acts)) return;
+  if(p.acts.includes("homefit")){ p.acts=p.acts.filter(x=>x!=="homefit"); if(!p.acts.includes("gym")) p.acts.push("gym"); p.exPlace="home"; }
+  p.acts=p.acts.filter(id=>ACTS.some(a=>a.id===id));
+}
+migrateState();
 let dbRef=null, saveTimer=null;
 function save(){
   S.updated=Date.now();
@@ -881,12 +968,16 @@ function renderMe(){
   const box=(id,title,...kids)=>h("div",{class:"card stack",id},h("h3",null,title),...kids);
 
   const actBox=h("div",{class:"card stack",id:"actBox"},
-    h("h3",null,"내가 실제로 하는 활동"),
+    h("h3",null,"내가 실제로 하는 활동 (오픽 서베이 실제 항목)"),
+    h("p",{class:"small muted"},"오픽 서베이 4~7번에 나오는 항목 그대로입니다(2026년 수험 자료 기준). 여가 2개, 취미 1개, 운동 1개, 휴가 1개 이상, 합계 12개 이상 골라야 시험이 진행됩니다. 시험 화면의 이름이 조금 다르면 가장 비슷한 항목을 고르세요."),
     h("p",{class:"small muted"},"조금이라도 해 본 것만 체크하세요. 체크한 활동만 대본, 서베이 추천, 14일 계획, 모의고사에 쓰입니다. 체크하지 않은 활동(예: 공원)은 어디에도 나오지 않습니다."),
     legacy?h("p",{class:"small",style:"color:var(--warn)"},"예전 버전에서 저장한 정보라 기본 추천 12개가 체크되어 있어요. 하지 않는 활동은 체크를 풀어 주세요. 바꾸는 즉시 저장됩니다."):null,
     ...["여가","취미","운동","휴가"].map(sec=>h("div",{class:"stack",style:"gap:6px"},h("div",{class:"eyebrow"},sec),
       h("div",{class:"row",style:"gap:6px 14px"},ACTS.filter(a=>a.sec===sec).map(a=>h("label",{class:"small",style:"display:inline-flex;gap:6px;align-items:center;cursor:pointer"},
         h("input",{type:"checkbox",id:"act-"+a.id,checked:acts0.includes(a.id),onchange:sync,style:"width:16px;height:16px;accent-color:var(--accent)"}),a.ko))))),
+    h("div",{id:"wrap-exPlace",class:"stack",style:"gap:4px;max-width:320px"},h("label",{for:"pf-exPlace",class:"small",style:"font-weight:700"},"헬스는 어디서 하나요?"),
+      h("select",{id:"pf-exPlace",onchange:sync},OPT.exPlace.map(([val,ko])=>{const o=h("option",{value:val},ko); if((p.exPlace||"gym")===val) o.selected=true; return o;})),
+      h("span",{class:"small muted"},"서베이에 '홈트' 항목은 없습니다. 집에서 운동한다면 '헬스'를 고르고 여기서 '집에서'를 선택하세요. 헬스 질문에 홈트 이야기로 답하는 대본이 만들어집니다.")),
     h("p",{class:"small",id:"actCount"}));
 
   const epSel=h("select",{id:"pf-epAct",onchange:sync});
@@ -927,15 +1018,18 @@ function renderMe(){
     const on=id=>{const el=document.getElementById("act-"+id);return !!(el&&el.checked);};
     const checked=ACTS.filter(a=>on(a.id));
     const vis=(id,show)=>{const el=document.getElementById(id); if(el) el.hidden=!show;};
+    vis("wrap-exPlace",on("gym"));
     vis("box-park",on("park")); vis("box-movie",on("movie")); vis("box-trip",on("domestic")||on("abroad")); vis("box-ep",checked.length>0);
     const st=document.getElementById("pf-status").value, lv=document.getElementById("pf-live").value;
     vis("wrap-major",st!=="working"); vis("wrap-job",st==="working"); vis("wrap-mate",lv==="friend"||lv==="family"); vis("wrap-mateG",lv==="friend");
     ["parkWith","epWith"].forEach(k=>{const s=document.getElementById("pf-"+k); if(s){ const o=[...s.options].find(o=>o.value==="mate"); if(o) o.hidden=!(lv==="friend"||lv==="family"); }});
     const cur=epSel.value||p.epAct; epSel.innerHTML="";
-    checked.forEach(a=>{const o=h("option",{value:a.id},a.ko); if(a.id===cur) o.selected=true; epSel.append(o);});
+    checked.filter(a=>a.ing).forEach(a=>{const o=h("option",{value:a.id},a.ko); if(a.id===cur) o.selected=true; epSel.append(o);});
     const n=checked.length, cnt=document.getElementById("actCount");
-    cnt.textContent=n+"개 선택"+(n<12?" · 서베이는 12개 이상 골라야 해요. 부족한 만큼은 시험 공략 탭에서 채울 후보를 볼 수 있어요.":" · 서베이 12개 조건을 채웠어요.");
-    cnt.style.color=n<12?"var(--warn)":"var(--ok)";
+    const short=Object.entries(SEC_MIN).filter(([sec,m])=>checked.filter(a=>a.sec===sec).length<m).map(([sec,m])=>sec+" "+m+"개 이상");
+    const ok=n>=12&&!short.length;
+    cnt.textContent=n+"개 선택 · "+(ok?"서베이 조건을 채웠어요.":[n<12?"합계 12개 이상 필요 ("+(12-n)+"개 더)":"",short.length?"부족: "+short.join(", "):""].filter(Boolean).join(" · "));
+    cnt.style.color=ok?"var(--ok)":"var(--warn)";
   }
   sync();
 
@@ -1051,7 +1145,7 @@ function renderGuide(){
       h("p",{class:"muted"},hasProfile()?"'내 이야기'에서 체크한 활동으로 만든 조합입니다. 서베이에서 고른 항목이 질문으로 돌아오니, 실제로 해 본 것만 고르는 게 가장 말하기 쉽습니다.":"서베이에서 고른 항목이 질문으로 돌아옵니다. 직업·학생 관련 질문을 피하고, 서로 이야기를 재활용할 수 있는 항목끼리 묶는 것이 핵심입니다. '내 이야기'에서 실제로 하는 활동을 체크하면 내 조합으로 바뀝니다."),
       (()=>{
         const st=hasProfile()?S.profile.status:"graduated";
-        const acts=myActs(), bySec=sec=>ACTS.filter(a=>a.sec===sec&&acts.includes(a.id)).map(a=>a.survey||a.ko);
+        const acts=myActs(), bySec=sec=>ACTS.filter(a=>a.sec===sec&&acts.includes(a.id)).map(a=>a.id==="gym"&&hasProfile()&&S.profile.exPlace==="home"?"헬스 (홈트로 답하기)":a.ko);
         const secCard=(n,sec)=>{const l=bySec(sec);return h("div",{class:"s"},h("h4",null,n+". "+sec+" ("+l.length+"개)"),h("b",null,l.length?l.join(", "):"선택 없음"));};
         return h("div",{class:"survey"},
           h("div",{class:"s"},h("h4",null,"1. 직업"),h("b",null,"일 경험 없음"),
@@ -1063,18 +1157,20 @@ function renderGuide(){
           secCard(4,"여가"),secCard(5,"취미"),secCard(6,"운동"),secCard(7,"휴가"));
       })(),
       (()=>{
-        const n=myActs().length; if(n>=12) return null;
-        const rest=ACTS.filter(a=>!myActs().includes(a.id)).map(a=>a.ko).join(", ");
+        const mine=myActs(), n=mine.length;
+        const short=Object.entries(SEC_MIN).filter(([sec,m])=>ACTS.filter(a=>a.sec===sec&&mine.includes(a.id)).length<m).map(([sec,m])=>sec+" "+m+"개 이상");
+        if(n>=12&&!short.length) return null;
+        /* items most people can talk about with little special experience, and that share stories with each other */
+        const easy=["tv","reality","cookshow","news","sns","texting","game","reading","photo","cafe","shopping","music","walk","stay","domestic","noex"].filter(id=>!mine.includes(id)).map(id=>actById(id).ko);
         return h("div",{class:"sunk small stack",style:"gap:4px;border-left:3px solid var(--warn)"},
-          h("b",null,"12개까지 "+(12-n)+"개가 더 필요해요"),
-          h("span",null,"서베이는 4~7번(여가·취미·운동·휴가)에서 합쳐 12개 이상 골라야 시험이 진행됩니다. 조금이라도 해 본 적 있는 것을 더 고르세요."),
-          h("span",null,"이 사이트에서 연습할 수 있는 다른 항목: "+(rest||"없음")),
-          h("span",null,"실제 서베이에는 게임, 독서, 악기, 캠핑, 등산, 수영처럼 여기 없는 항목도 있습니다. 그런 항목을 고르면 해당 질문은 비슷한 주제의 틀로 연습하세요."),
-          h("span",{class:"muted"},"운동을 전혀 하지 않는다면 운동 항목에서 그에 해당하는 선택지를 고를 수 있다고 알려져 있습니다. 시험 화면에서 확인하세요."));
+          h("b",null,[n<12?"합계 12개까지 "+(12-n)+"개 더 필요해요":"",short.length?"부족한 파트: "+short.join(", "):""].filter(Boolean).join(" · ")),
+          h("span",null,"서베이는 4~7번(여가·취미·운동·휴가)에서 합쳐 12개 이상, 파트별로 여가 2개·취미 1개·운동 1개·휴가 1개 이상 골라야 시험이 진행됩니다."),
+          easy.length?h("span",null,"경험이 적어도 말하기 쉬운 항목: "+easy.join(", ")+". 특히 TV 시청·리얼리티 쇼 보기·요리 관련 프로그램 시청은 같은 이야기로 셋 다 답할 수 있어서 한 번에 3개를 채우기 좋습니다."):null,
+          h("span",{class:"muted"},"운동을 안 한다면 '운동을 전혀 하지 않음'도 1개로 고를 수 있습니다. 이때는 운동 질문 대신 '왜 안 하는지, 건강은 어떻게 챙기는지'를 준비하세요."));
       })(),
       (()=>{
         const acts=myActs();
-        const G=[["영화·공연·콘서트·음악·TV",["movie","show","concert","music","tv"],"'친구와 공연이나 영화 보러 간 날'"],["공원·해변·조깅·걷기·자전거",["park","beach","jog","walk","bike"],"'밖에서 걷거나 운동하던 날'"],["국내·해외 여행·해변",["domestic","abroad","beach"],"'기억에 남는 여행'"],["집 휴가·요리·카페·TV",["stay","cook","cafe","tv"],"'집이나 단골 카페에서 쉬는 날'"],["헬스·조깅·걷기",["gym","jog","walk"],"'운동 루틴'"]];
+        const G=[["TV·리얼리티 쇼·요리 프로그램",["tv","reality","cookshow"],"'요즘 즐겨 보는 프로그램'"],["영화·공연·콘서트·음악",["movie","show","concert","music"],"'친구와 공연이나 영화 보러 간 날'"],["SNS·문자·게임·사진",["sns","texting","game","photo"],"'휴대폰으로 친구들과 노는 시간'"],["독서·신문·여행 블로그",["reading","newspaper","travelblog"],"'읽는 습관'"],["공원·해변·조깅·걷기·자전거",["park","beach","jog","walk","bike"],"'밖에서 걷거나 운동하던 날'"],["국내·해외 여행·해변",["domestic","abroad","beach"],"'기억에 남는 여행'"],["집 휴가·요리·카페·TV",["stay","cook","cafe","tv"],"'집이나 단골 카페에서 쉬는 날'"],["헬스·조깅·걷기",["gym","jog","walk"],"'운동 루틴'"]];
         const rows=G.map(([n,ids,story])=>{const hit=ids.filter(i=>acts.includes(i)); return hit.length>=2?h("span",null,hit.map(i=>actById(i).ko).join(" · ")+" → "+story+" 이야기 하나로 공유"):null;}).filter(Boolean);
         return rows.length?h("div",{class:"sunk small stack",style:"gap:4px"},h("b",null,"재활용 묶음"),...rows,h("span",null,"집 → '내가 사는 집' 이야기는 집 휴가·돌발 질문(집안일, 이웃)에도 씁니다.")):null;
       })(),
@@ -1473,7 +1569,7 @@ renderGuide(); renderBank(); renderRoadmap(); renderPractice(); renderMock(); re
         dbRef=db.doc("data/users/"+id+"/opic");
         const snap=await dbRef.get();
         const remote=snap.exists?snap.data():null;
-        if(remote&&(remote.updated||0)>(S.updated||0)){ S=Object.assign(freshState(),JSON.parse(JSON.stringify(remote))); try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} renderToday(); document.getElementById("v-roadmap").innerHTML=""; renderRoadmap(); rerenderAll(); }
+        if(remote&&(remote.updated||0)>(S.updated||0)){ S=Object.assign(freshState(),JSON.parse(JSON.stringify(remote))); migrateState(); try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} renderToday(); document.getElementById("v-roadmap").innerHTML=""; renderRoadmap(); rerenderAll(); }
         else if(S.updated) dbRef.set(JSON.parse(JSON.stringify(S))).catch(()=>{});
       }
     }catch(e){ dbRef=null; }
