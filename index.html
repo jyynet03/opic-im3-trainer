@@ -575,6 +575,22 @@ function noScript(topic,p){
   const inst=mine.length>=2?mine[0]+" and "+mine[1]:mine.length?mine[0]:"just relaxing at home";
   return `Hmm, to be honest, ${n[0]}. It's not that I don't like it. I'm just usually busy with other things. Instead, when I have some free time, I usually enjoy ${inst}. That's more my style. I know a lot of people really love ${n[1]}, though. Maybe I'll give it a try someday. Anyway, that's pretty much all I can say about ${n[1]}.`;
 }
+/* Ava's "ask me questions" (Q15 at levels 3–4) can be about any topic, not only the home */
+const AVA_SKIP=["noex","jobhunt","exam","bizd","biza"];
+function avaLine(a){ return "I also enjoy "+a.en+". Ask me three or four questions about it."; }
+function avaScript(a){
+  return `Oh, you enjoy ${a.en.replace(/\bmy\b/g,"your")} too? That's cool. I have some questions for you. First, when did you start ${a.en.replace(/\bmy\b/g,"your")}? How often do you do it? Where do you usually do it, and who do you do it with? And what do you like most about it? Lastly, do you have any tips for someone like me? Okay, thanks, Ava. I'd love to hear about it.`;
+}
+function refreshAva(){
+  const t=TOPICS.find(x=>x.id==="ava"); if(!t) return;
+  if(!t.base) t.base=t.qs.slice(1); // the fixed examples (movies, travel, music, park)
+  const home=["ava","I live in an apartment, too. Ask me three or four questions about my home.","ava"];
+  const own=myActs().map(actById).filter(a=>a&&a.en&&!AVA_SKIP.includes(a.id)).slice(0,8).map(a=>["ava",avaLine(a),"ava_"+a.id]);
+  const mine=myActs(), covers=[[/movies/,["movie"]],[/traveling|travel/,["domestic","abroad"]],[/music/,["music"]],[/park/,["park"]]];
+  const others=t.base.filter(q=>!covers.some(([re,ids])=>re.test(q[1])&&ids.some(id=>mine.includes(id)))); // drop examples I already have
+  t.qs=[home,...own,...others].slice(0,12);
+}
+ACTS.forEach(a=>{ if(a.en&&!AVA_SKIP.includes(a.id)) SCRIPT_Q["ava_"+a.id]="Ava가 \""+avaLine(a)+"\"라고 함. Ava에게 질문 3~4개."; });
 function hasProfile(){return !!(S.profile&&S.profile.saved);}
 function myActs(){ const a=hasProfile()&&Array.isArray(S.profile.acts)?S.profile.acts:DEFAULT_ACTS; return ACTS.filter(x=>a.includes(x.id)).map(x=>x.id); }
 function hasAct(id){ return myActs().includes(id); }
@@ -674,13 +690,20 @@ function myScripts(p){
   ["park","concert","movie","beach","cafe","travel","music","walk","tv","shopping","cook","gym","bike","homefit","stay"].filter(t=>!ownT.includes(t)).slice(0,2)
     .forEach(t=>{ const tp=TOPICS.find(x=>x.id===t); const tx=noScript(t,p); list.push(["no_"+t,"안 하는 주제 말하기 ("+(tp?tp.ko:t)+")",t,0,tx,"mine",""]); });
   list.push(["rp_ask","롤플레이 질문하기","rp_movie",0,MODELS.rp_ask,"example",""],["rp_solve","롤플레이 문제해결","rp_movie",1,MODELS.rp_solve,"example",""],
-    ["ava","Ava에게 질문","ava",0,`Oh, you live in an apartment? ${p.htype==="apartment"?"Me too! ":""}That's cool. I have some questions about your home. First, where is your apartment? Is it in a big city? How long have you lived there? And how many rooms does it have? What's your favorite room, and why? Lastly, do you live alone or with someone? Okay, thanks, Ava. I'd love to hear about it.`,"mine",""]);
+    ["ava","Ava에게 질문 (집)","ava",0,`Oh, you live in an apartment? ${p.htype==="apartment"?"Me too! ":""}That's cool. I have some questions about your home. First, where is your apartment? Is it in a big city? How long have you lived there? And how many rooms does it have? What's your favorite room, and why? Lastly, do you live alone or with someone? Okay, thanks, Ava. I'd love to hear about it.`,"mine",""]);
+  refreshAva();
+  const avaQs=(TOPICS.find(x=>x.id==="ava")||{qs:[]}).qs;
+  p.acts.map(actById).filter(a=>a&&a.en&&!AVA_SKIP.includes(a.id)).slice(0,1).forEach(a=>{
+    const i=avaQs.findIndex(q=>q[2]==="ava_"+a.id);
+    list.push(["ava_"+a.id,"Ava에게 질문 ("+a.ko+")","ava",i<0?0:i,avaScript(a),"mine",""]);
+  });
   return list;
 }
 /* {text, mine}: the learner's own edit > AI rewrite > profile template; otherwise the example person's answer */
 function modelFor(key){
   if(!key) return null;
   if(/^(q_|no_)/.test(key)&&S.myScripts&&S.myScripts[key]) return {text:S.myScripts[key],mine:true};
+  if(key.startsWith("ava_")){ const a=actById(key.slice(4)); if(a) return {text:(S.myScripts&&S.myScripts[key])||(S.aiModels&&S.aiModels[key])||avaScript(a),mine:hasProfile()}; }
   if(key.startsWith("no_")&&hasProfile()&&NEG[key.slice(3)]) return {text:(S.aiModels&&S.aiModels[key])||noScript(key.slice(3)),mine:true};
   if(hasProfile()){
     const row=myScripts().find(r=>r[0]===key);
@@ -976,7 +999,7 @@ ${ko.slice(0,2000)}`;
 }
 
 /* ================= MY STORY VIEW ================= */
-function rerenderAll(){ flushProfile(); profDirty=false; document.getElementById("v-guide").innerHTML=""; renderGuide(); renderPractice(); renderMe(); if(!document.getElementById("v-today").hidden) renderToday(); }
+function rerenderAll(){ refreshAva(); flushProfile(); profDirty=false; document.getElementById("v-guide").innerHTML=""; renderGuide(); renderPractice(); renderMe(); if(!document.getElementById("v-today").hidden) renderToday(); }
 /* store a pending edit before anything redraws the form */
 function flushProfile(){ if(typeof meSaveTimer!=="undefined"&&meSaveTimer){ clearTimeout(meSaveTimer); meSaveTimer=null; autosaveProfile(); } }
 /* redraw the form only when the learner is not typing in it */
@@ -1036,9 +1059,10 @@ function renderMe(){
         h("div",{class:"stack",style:"gap:4px",id:"wrap-epCustom"},h("label",{for:"pf-epCustom",class:"small",style:"font-weight:700"},"있었던 일 (한국어로 자세히)"),
           h("textarea",{id:"pf-epCustom",style:"min-height:110px;font-family:var(--f-body)",placeholder:"예: 작년 여름에 강아지 산책시키다가 목줄이 풀려서 강아지가 도망갔다. 30분 동안 동네를 찾아다녔는데 편의점 앞에서 사장님이 데리고 계셨다. 그 뒤로 산책 전에 목줄을 꼭 확인한다."},p.epCustom||""),
           h("span",{class:"small muted"},"아래 '기억에 남는 경험' 대본 카드에서 '직접 고치기 → 한국어로 쓰고 영어로 바꾸기'를 누르면 이 내용이 들어가 있습니다. 'AI로 내 대본 다시 쓰기'를 눌러도 이 내용으로 씁니다.")))),
-    h("div",{class:"card stack"},h("h3",null,"더 넣고 싶은 내 이야기 (한국어 가능)"),
+    h("div",{class:"card stack"},h("h3",null,"AI가 참고할 내 이야기 (한국어 가능)"),
+      h("p",{class:"small muted"},"위 칸에 없는 내 이야기를 자유롭게 적는 곳입니다. 여기 적은 내용은 ① 'AI로 내 대본 다시 쓰기' ② AI 첨삭의 업그레이드 답변 ③ '한국어 → 영어 대본 바꾸기'에서 AI가 참고하고, ④ 자기소개 카드의 '내 이야기로 바꾸기' 칸에 미리 들어갑니다. AI 없이 만드는 틀 대본에는 들어가지 않습니다."),
       h("textarea",{id:"pf-extra",style:"min-height:100px;font-family:var(--f-body)",placeholder:"예: 룸메이트 지우랑은 고등학교 때부터 친구. 주말엔 같이 시장 가서 장 봄. 작년 여름 콘서트에서 비 맞으면서 뛰어논 게 제일 기억에 남음."},p.extra||""),
-      h("p",{class:"small muted"},CAP.sample?"'AI로 내 대본 다시 쓰기'를 누르면 이 내용까지 반영해 대본을 새로 씁니다."+(CAP.proxy?" "+AI_NOTE:""):"이 칸은 AI로 대본을 쓸 때 반영됩니다. AI 기능이 아직 연결되지 않았습니다.")),
+      h("p",{class:"small muted"},CAP.sample?"'AI로 내 대본 다시 쓰기'를 누르면 이 내용까지 반영해 대본을 새로 씁니다."+(CAP.proxy?" "+AI_NOTE:""):"AI 기능이 연결되지 않은 화면이라 지금은 쓰이지 않습니다.")),
     h("div",{class:"row"},
       h("button",{class:"primary",onclick:()=>{
         clearTimeout(meSaveTimer); meSaveTimer=null; autosaveProfile(); const c=collectProfile();
@@ -1266,6 +1290,7 @@ function renderGuide(){
 const P={topic:"intro",idx:0,secs:0,timer:null,running:false,listening:false};
 function pickTopic(id,idx){P.topic=id;P.idx=idx||0;if(document.getElementById("v-practice").childElementCount) renderPractice();}
 function renderPractice(){
+  refreshAva();
   const v=document.getElementById("v-practice"); v.innerHTML="";
   const mine=hasProfile()?["intro","home",...myTopics()]:null;
   const chip=t=>h("button",{class:t.id===P.topic?"on":"",onclick:()=>{P.topic=t.id;P.idx=0;resetTimer();renderPractice();}},t.ko);
@@ -1277,7 +1302,9 @@ function renderPractice(){
   const t=TOPICS.find(x=>x.id===P.topic);
   const qlist=h("div",{class:"qlist"},t.qs.map((q,i)=>h("button",{class:i===P.idx?"on":"",onclick:()=>{P.idx=i;resetTimer();renderPractice();}},h("span",{class:"chip acc"},TYPE[q[0]]),h("span",{class:"en small",style:"min-width:0"},q[1].length>80?q[1].slice(0,80)+"…":q[1]))));
   const q=t.qs[P.idx]; const type=q[0]; const key=t.id+":"+P.idx;
-  const sk=scriptKeyFor(t,P.idx), model=modelFor(sk);
+  let sk=scriptKeyFor(t,P.idx), related=false;
+  if(!sk&&hasProfile()){ const r=myScripts().find(r=>r[2]===t.id&&!/^(rp_|no_)/.test(r[0])); if(r){ sk=r[0]; related=true; } }
+  const model=modelFor(sk);
 
   const ta=h("textarea",{id:"ans",placeholder:"마이크 버튼을 누르고 영어로 답하면 여기에 받아 적힙니다. 마이크를 쓸 수 없으면 직접 입력해도 됩니다.","aria-label":"내 답변"});
   ta.value=S.answers[key]||"";
@@ -1288,6 +1315,19 @@ function renderPractice(){
   if(!CAP.dict){micBtn.textContent="⏱ 타이머 시작";micBtn.className="primary";}
   const result=h("div",{id:"result",class:"stack"});
 
+  let memo="full"; try{ memo=localStorage.getItem("opic-memo-mode")||"full"; }catch(e){}
+  const cue=txt=>txt.replace(/[A-Za-z][A-Za-z']*/g,w=>w[0]+w.slice(1).replace(/[A-Za-z']/g,"_"));
+  const memoBody=h("p",{class:"model"});
+  const paint=()=>{ memoBody.textContent=memo==="hide"?"가려 두었어요. 대본을 보지 않고 소리 내어 말해 본 뒤 '전체 보기'로 확인하세요.":memo==="cue"?cue(model.text):model.text; memoBody.style.color=memo==="hide"?"var(--muted)":""; };
+  const memoBtn=(m,label)=>h("button",{class:"small"+(memo===m?" primary":""),"aria-pressed":memo===m?"true":"false",onclick:(e)=>{ memo=m; try{localStorage.setItem("opic-memo-mode",m);}catch(_){} paint(); [...e.currentTarget.parentElement.children].forEach(b=>{const on=b===e.currentTarget;b.classList.toggle("primary",on);b.setAttribute("aria-pressed",on?"true":"false");}); }},label);
+  const mineCard=model&&model.mine?h("div",{class:"card stack"},
+    h("div",{class:"row",style:"justify-content:space-between"},
+      h("div",{class:"row"},h("h3",null,related?"관련 내 대본":"내 대본"),related?h("span",{class:"chip warn"},"같은 주제의 다른 질문용"):null,/\[[^\]]+\]/.test(model.text)?h("span",{class:"chip warn"},"빈칸 있음"):null),
+      h("div",{class:"row"},h("button",{class:"small",onclick:(e)=>speak(model.text.slice(0,1990),e.currentTarget)},"▶ 듣고 따라 하기"),h("button",{class:"ghost small",onclick:stopSpeak},"■"))),
+    h("div",{class:"row",role:"group","aria-label":"외우기 보기 방식"},memoBtn("full","전체 보기"),memoBtn("cue","첫 글자만"),memoBtn("hide","가리기")),
+    memoBody,
+    h("p",{class:"small muted"},related?"이 질문에 딱 맞는 대본은 아직 없어서, 같은 주제의 내 대본을 보여 줘요. 아래 '한국어로 내 답 쓰고 영어 대본 받기'로 이 질문용 대본을 만들면 여기에 바로 나옵니다.":"외우는 순서: 전체 보기로 3번 따라 읽기 → 첫 글자만 보고 말하기 → 가리고 말하기. 문장을 토씨까지 똑같이 읊기보다 순서와 핵심 표현을 기억해서 매번 조금씩 다르게 말하세요.")):null;
+  if(mineCard) paint();
   const card=h("div",{class:"stack"},
     h("div",{class:"card stack"},
       h("div",{class:"row",style:"justify-content:space-between"},h("div",{class:"row"},h("span",{class:"chip acc"},TYPE[type]),h("span",{class:"chip"},t.ko+" · "+(P.idx+1)+"/"+t.qs.length)),
@@ -1297,6 +1337,7 @@ function renderPractice(){
       h("details",null,h("summary",{class:"small muted",style:"cursor:pointer"},isNotMine(t)?"안 하는 주제 답변 틀":"한국어 힌트와 답변 틀"),
         h("ol",{class:"frame",style:"margin-top:10px;padding:0"},(isNotMine(t)?FRAMES.no:(FRAMES[type]||FRAMES.desc)).map(([a,b])=>h("li",null,h("b",null,a),h("span",{class:"en"},b))))),
       h("p",{class:"small muted"},"실전처럼: 질문을 듣고 10초 안에 키워드만 떠올린 뒤 바로 말하세요. 목표 1분 30초~2분.")),
+    mineCard,
     h("div",{class:"card stack"},
       h("div",{class:"row",style:"justify-content:space-between"},h("div",{class:"row"},micBtn,h("span",{id:"listenDot",hidden:true},h("span",{class:"recdot"})," 듣는 중")),timerEl),
       partial, ta,
@@ -1312,7 +1353,7 @@ function renderPractice(){
         const rowKey=sk&&hasProfile()&&myScripts().some(r=>r[0]===sk)?sk:("q_"+t.id+"_"+P.idx);
         S.myScripts=Object.assign({},S.myScripts||{},{[rowKey]:en}); save(); renderPractice(); renderMe(); toast("이 질문의 내 대본으로 저장했어요.");
       }))),
-    model?h("div",{class:"card stack"},
+    model&&!model.mine?h("div",{class:"card stack"},
       h("div",{class:"row",style:"justify-content:space-between"},h("h3",null,model.mine?"내 이야기 대본":"IM3 모범답안 (예시 인물)"),h("div",{class:"row"},h("button",{onclick:(e)=>speak(model.text.slice(0,1990),e.currentTarget)},"▶ 듣고 따라 하기"),h("button",{class:"ghost",onclick:stopSpeak},"■"))),
       h("details",null,h("summary",{class:"small muted",style:"cursor:pointer"},"내가 먼저 답한 뒤 펼쳐 보세요"),h("p",{class:"model",style:"margin-top:10px"},model.text)),
       model.mine?h("p",{class:"small muted"},"줄거리와 순서는 외워도 좋아요. 문장을 토씨까지 똑같이 읊기보다 매번 조금씩 다르게 말해야 외운 답변으로 걸리지 않습니다. 사실과 다른 문장은 '내 이야기' 탭에서 직접 고칠 수 있어요."):
@@ -1436,7 +1477,7 @@ function buildMock(mode){
   T(r[0]).qs.forEach(q=>qs.push([q[0],q[1],T(r[0]).ko+" (돌발)"]));
   T(rp).qs.forEach(q=>qs.push([q[0],q[1],"롤플레이 · "+T(rp).ko]));
   if(mode==="56"){ const adv=shuffle(T("adv").qs); const c=adv.find(q=>q[0]==="compare"), i=adv.find(q=>q[0]==="issue"); qs.push([c[0],c[1],"비교"],[i[0],i[1],"이슈"]); }
-  else { const st=T(s[2]); qs.push(["past",st.qs[2][1],st.ko]); const av=shuffle(T("ava").qs)[0]; qs.push([av[0],av[1],"Ava에게 질문"]); }
+  else { const st=T(s[2]); qs.push(["past",st.qs[2][1],st.ko]); refreshAva(); const av=shuffle(T("ava").qs)[0]; qs.push([av[0],av[1],"Ava에게 질문"]); }
   return qs;
 }
 function renderMock(){

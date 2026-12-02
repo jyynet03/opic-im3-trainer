@@ -137,7 +137,7 @@ function promptScripts(d) {
   // survey items without a dedicated question get a generic routine question; ids are lowercase letters only
   const GEN = /^r_g_[a-z]{2,20}$/;
   const qFor = (k) => SCRIPT_Q[k] || (GEN.test(k) ? (k === "r_g_noex" ? "You indicated that you don't exercise. Why not, and what do you do to stay healthy instead?" : "Tell me about your routine for this activity: " + k.slice(4) + ". (루틴, 학습자가 [대괄호]를 채우지 않았으면 그대로 둔다)") : "");
-  let keys = (Array.isArray(d.keys) ? d.keys : []).filter((k) => typeof k === "string" && qFor(k));
+  let keys = (Array.isArray(d.keys) ? d.keys : []).filter((k) => typeof k === "string" && (qFor(k) || /^ava_[a-z]{2,20}$/.test(k)));
   keys = [...new Set(keys)].slice(0, 20);
   if (!keys.length) keys = ["intro", "home", "rp_ask", "rp_solve", "ava"];
   return `너는 OPIc 대비 영어 스피킹 코치다. 아래 학습자의 실제 정보를 바탕으로, 학습자가 시험에서 '자기 이야기'로 말할 답변 대본을 영어로 써라.
@@ -148,7 +148,7 @@ function promptScripts(d) {
 - 한국어로 적힌 정보는 자연스러운 영어로 옮겨 쓴다.
 - 사람 이름은 학습자 정보에 적힌 영문 표기를 그대로 쓴다. 성별을 알 수 없는 사람에게 he/she를 붙이지 말고 이름이나 my friend 같은 말로 부른다.
 문항:
-${keys.map((k) => k + ": " + qFor(k)).join("\n")}
+${keys.map((k) => k + ": " + (qFor(k) || ("Ava가 자기도 '" + k.slice(4) + "' 활동을 즐긴다며 질문 3~4개를 해 보라고 함. Ava에게 질문 3~4개."))).join("\n")}
 JSON 하나로만 답하라. 키는 위 문항 이름 그대로: {${keys.map((k) => '"' + k + '":""').join(",")}}
 
 [학습자 정보 요약]
