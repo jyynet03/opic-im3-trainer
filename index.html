@@ -490,15 +490,15 @@ ACTS.forEach(a=>{
 });
 
 
-const P_DEF={name:"",age:"",status:"graduating",major:"",job:"",live:"friend",surveyLive:"",mate:"",mateG:"",exPlace:"gym",area:"",htype:"apartment",rooms:"two",fav:"custom",favCustom:"",homeCustom:"",since:"",pers:"custom",persCustom:"",acts:[],park:"",parkCustom:"",parkFreq:"",parkWith:"",movie:"",movieAbout:"",movieWhen:"",movieWith:"",movieWhy:"custom",movieCustom:"",trip:"",tripWhen:"",tripWith:"",tripDays:"",tripEvent:"custom",tripCustom:"",epAct:"",epWhen:"",epWith:"",epEvent:"custom",epCustom:"",extra:""};
+const P_DEF={name:"",age:"",status:"",major:"",job:"",live:"",surveyLive:"",mate:"",mateG:"",exPlace:"",area:"",htype:"",rooms:"",fav:"custom",favCustom:"",homeCustom:"",since:"",pers:"custom",persCustom:"",acts:[],park:"",parkCustom:"",parkFreq:"",parkWith:"",movie:"",movieAbout:"",movieWhen:"",movieWith:"",movieWhy:"custom",movieCustom:"",trip:"",tripWhen:"",tripWith:"",tripDays:"",tripEvent:"custom",tripCustom:"",epAct:"",epWhen:"",epWith:"",epEvent:"custom",epCustom:"",extra:""};
 const OPT={
- status:[["graduating","대학생, 내년 졸업 예정"],["enrolled","대학생 (재학 중)"],["leave","휴학 중"],["graduated","졸업함 (취업 준비 등)"],["working","직장인"]],
+ status:[["","선택 안 함"],["graduating","대학생, 내년 졸업 예정"],["enrolled","대학생 (재학 중)"],["leave","휴학 중"],["graduated","졸업함 (취업 준비 등)"],["working","직장인"]],
  surveyLive:[["","실제대로 고르기"],["alone","★ 홀로 거주로 고르기 (추천: 가족·룸메이트 질문이 줄어듦)"]],
- exPlace:[["gym","헬스장에서"],["home","집에서 (홈트)"]],
+ exPlace:[["","선택 안 함"],["gym","헬스장에서"],["home","집에서 (홈트)"]],
  mateG:[["","정하지 않음 (이름으로만 부르기)"],["he","남자 (he)"],["she","여자 (she)"]],
- live:[["friend","친구·룸메이트와 함께"],["alone","혼자"],["family","가족과 함께"],["dorm","기숙사"]],
- htype:[["apartment","아파트"],["officetel","오피스텔·원룸"],["villa","빌라"],["house","주택"]],
- rooms:[["one","방 1개"],["two","방 2개"],["three","방 3개"],["four","방 4개"]],
+ live:[["","선택 안 함"],["friend","친구·룸메이트와 함께"],["alone","혼자"],["family","가족과 함께"],["dorm","기숙사"]],
+ htype:[["","선택 안 함"],["apartment","아파트"],["officetel","오피스텔·원룸"],["villa","빌라"],["house","주택"]],
+ rooms:[["","선택 안 함"],["one","방 1개"],["two","방 2개"],["three","방 3개"],["four","방 4개"]],
  fav:[["custom","직접 쓰기"],["room","내 방"],["living","거실"],["kitchen","주방"],["balcony","베란다"]],
  pers:[["custom","직접 쓰기"],["outgoing","외향적"],["calm","차분함"],["active","활동적"],["easygoing","느긋함"]],
  parkFreq:[["","선택 안 함"],["almost every day","거의 매일"],["two or three times a week","일주일에 2~3번"],["once a week","일주일에 1번"],["a few times a month","한 달에 몇 번"]],
@@ -634,19 +634,19 @@ function withPhrase(p,w){ return {friends:"with my friends",mate:p.live==="frien
 function myScripts(p){
   p=Object.assign({},p||prof());
   if(p.surveyLive==="alone"&&p.live!=="alone") p.live="alone"; // answer the way the survey says
-  const ht=HT[p.htype]||"an apartment";
+  const ht=HT[p.htype]||"[an apartment / a house]";
   const kind=t=>/\[[^\]]+\]/.test(t)?"blank":"mine";
   const status={
     graduating:`I'm a university student, and I'm majoring in ${p.major}. I'm in my last year, so I'm going to graduate next year.`,
     enrolled:`I'm a university student, and I'm majoring in ${p.major}.`,
     leave:`I'm a university student majoring in ${p.major}, but I'm taking a semester off right now.`,
     graduated:`I'm not a student anymore. I graduated from university, where I majored in ${p.major}.`,
-    working:`I'm working ${p.job?"as "+p.job:"[what you do]"} these days.`}[p.status]||"";
+    working:`I'm working ${p.job?"as "+p.job:"[what you do]"} these days.`}[p.status]||"[I'm a student / I'm working / ...]";
   const live={
     friend:`I live with my friend ${p.mate} in ${ht} in ${p.area}.`,
     alone:`I live alone in ${ht} in ${p.area}.`,
     family:`I live with ${p.mate} in ${ht} in ${p.area}.`,
-    dorm:`I live in a dormitory at my school in ${p.area}.`}[p.live];
+    dorm:`I live in a dormitory at my school in ${p.area}.`}[p.live]||`I live in ${ht} in ${p.area} [alone / with whom].`;
   const hob=p.acts.map(id=>actById(id).en).filter((v,i,a)=>v&&a.indexOf(v)===i);
   const hobLine=hob.length>=2?`in my free time, I really enjoy ${hob[0]} and ${hob[1]}.`:hob.length===1?`in my free time, I really enjoy ${hob[0]}.`:`in my free time, I just like to relax at home.`;
   const persLine=p.pers==="custom"?`I think I'm [what kind of person you are].`:(()=>{const x=PERS[p.pers]||PERS.outgoing;return `I think I'm kind of ${/^[aeiou]/.test(x[0])?"an":"a"} ${x[0]} person, so ${x[1]}.`;})();
@@ -656,9 +656,9 @@ function myScripts(p){
   if(p.live==="dorm"){
     home=`Oh, my place? Sure. I live in a dormitory at my school in ${p.area}. My room is [small / big], and I share it with [a roommate / no one]. In my room, there's [what's in your room]. My favorite place is ${favPart}. I've lived here for about ${p.since}. So yeah, that's my place.`;
   } else {
-    const open={friend:`I live in ${ht} in ${p.area} with my friend ${p.mate}.`,alone:`I live alone in ${ht} in ${p.area}.`,family:`I live in ${ht} in ${p.area} with ${p.mate}.`}[p.live];
+    const open={friend:`I live in ${ht} in ${p.area} with my friend ${p.mate}.`,alone:`I live alone in ${ht} in ${p.area}.`,family:`I live in ${ht} in ${p.area} with ${p.mate}.`}[p.live]||`I live in ${ht} in ${p.area} [alone / with whom].`;
     const share=p.live==="friend"?" We share the living room and the kitchen.":p.live==="family"?" We usually spend time together in the living room.":"";
-    home=`Oh, my place? Sure. ${open} It's [small / big], and it feels [cozy / bright / quiet]. There ${p.rooms==="one"?"is one room":"are "+p.rooms+" rooms"}, a living room, a kitchen, and a bathroom. When you open the front door, you can see the living room first. In the living room, there's [what's in your living room].${share} My favorite place is ${favPart}. ${p.live==="friend"?"We moved in together about "+p.since+" ago":"I've lived here for about "+p.since}, and I'm really happy with it. So yeah, that's my place.`;
+    home=`Oh, my place? Sure. ${open} It's [small / big], and it feels [cozy / bright / quiet]. There ${p.rooms==="one"?"is one room":p.rooms?"are "+p.rooms+" rooms":"are [how many] rooms"}, a living room, a kitchen, and a bathroom. When you open the front door, you can see the living room first. In the living room, there's [what's in your living room].${share} My favorite place is ${favPart}. ${p.live==="friend"?"We moved in together about "+p.since+" ago":"I've lived here for about "+p.since}, and I'm really happy with it. So yeah, that's my place.`;
   }
   const list=[["intro","자기소개","intro",0,intro,kind(intro),[p.persCustom,p.extra].filter(Boolean).join("\n")],["home","집 묘사","home",0,home,kind(home),p.homeCustom||""]];
   if(p.acts.includes("movie")){
@@ -748,7 +748,7 @@ function scriptKeyFor(t,qi){
 function profileSummary(){
   const p=prof(); const lab=(k,v)=>((OPT[k]||[]).find(o=>o[0]===v)||[,v])[1];
   const acts=p.acts.map(id=>actById(id).ko).join(", ")||"없음";
-  let s=`이름 ${p.name}, 나이 ${p.age}, ${lab("status",p.status)}${p.status==="working"?(p.job?" ("+p.job+")":""):", 전공 "+p.major}, 거주: ${lab("live",p.live)}${p.live==="friend"||p.live==="family"?" ("+p.mate+")":""}${p.live==="friend"?(p.mateG?" ["+p.mate+"는 "+p.mateG+"로 부른다]":" ["+p.mate+"의 성별은 모름: "+p.mate+"를 he/she로 부르지 말고 매번 이름으로 부른다]"):""}, ${lab("htype",p.htype)}, 지역 ${p.area}, 성격 ${lab("pers",p.pers)}, 실제로 하는 활동: ${acts} (이 목록에 없는 활동을 한다고 쓰지 말 것)`;
+  let s=`이름 ${p.name}, 나이 ${p.age}, ${p.status?lab("status",p.status):"학생/직장 여부 모름([대괄호])"}${p.status==="working"?(p.job?" ("+p.job+")":""):", 전공 "+p.major}, 거주: ${lab("live",p.live)}${p.live==="friend"||p.live==="family"?" ("+p.mate+")":""}${p.live==="friend"?(p.mateG?" ["+p.mate+"는 "+p.mateG+"로 부른다]":" ["+p.mate+"의 성별은 모름: "+p.mate+"를 he/she로 부르지 말고 매번 이름으로 부른다]"):""}, ${lab("htype",p.htype)}, 지역 ${p.area}, 성격 ${lab("pers",p.pers)}, 실제로 하는 활동: ${acts} (이 목록에 없는 활동을 한다고 쓰지 말 것)`;
   if(p.acts.includes("park")) s+=`, 자주 가는 공원 ${p.park}`;
   if(p.acts.includes("movie")) s+=`, 기억에 남는 영화 ${p.movie}`;
   if(p.acts.includes("domestic")||p.acts.includes("abroad")) s+=`, 기억에 남는 여행 ${p.trip}(${p.tripWhen}, ${p.tripWith})`;
@@ -1060,14 +1060,16 @@ function renderMe(){
         ...Object.values(REC_GROUPS).map(([n,w])=>h("p",null,h("b",null,n+": "),w)),
         h("p",{class:"muted"},"숫자(%)는 한 오픽 준비 서비스 사용자 약 1만 명이 고른 비율입니다(자기 선택 표본이라 전체 응시자 대표는 아님). 실제로 하는 활동이 있으면 그걸 우선하고, 모자란 개수를 ★추천으로 채우는 게 가장 말하기 쉽습니다."),
         h("button",{class:"small",onclick:()=>{ Object.keys(REC).forEach(id=>{const c=document.getElementById("act-"+id); if(c&&!c.checked){c.checked=true;c.dispatchEvent(new Event("change",{bubbles:true}));}}); toast("★추천 항목을 체크했어요. 내가 체크해 둔 항목은 그대로 둡니다."); }},"★추천 12개 체크하기 (내 체크는 유지)"))),
-    h("div",{id:"wrap-exPlace",class:"stack",style:"gap:4px;max-width:320px"},h("label",{for:"pf-exPlace",class:"small",style:"font-weight:700"},"헬스는 어디서 하나요?"),
-      h("select",{id:"pf-exPlace",onchange:sync},OPT.exPlace.map(([val,ko])=>{const o=h("option",{value:val},ko); if((p.exPlace||"gym")===val) o.selected=true; return o;})),
+    h("div",{id:"wrap-exPlace",class:"stack",style:"gap:4px;max-width:320px"},h("label",{for:"pf-exPlace",class:"small",style:"font-weight:700"},"헬스는 어디서 하나요? (대본용 질문 · 시험에는 안 나와요)"),
+      h("select",{id:"pf-exPlace",onchange:sync},OPT.exPlace.map(([val,ko])=>{const o=h("option",{value:val},ko); if((p.exPlace||"")===val) o.selected=true; return o;})),
       h("span",{class:"small muted"},"서베이에 '홈트' 항목은 없습니다. 집에서 운동한다면 '헬스'를 고르고 여기서 '집에서'를 선택하세요. 헬스 질문에 홈트 이야기로 답하는 대본이 만들어집니다.")),
+    h("p",{class:"small",id:"noexNote",style:"color:var(--warn)",hidden:true}),
     h("p",{class:"small",id:"actCount"}));
 
   const epSel=h("select",{id:"pf-epAct",onchange:sync});
   v.append(
     h("div",{class:"stack"},h("div",{class:"eyebrow"},"내 이야기"),h("h1",null,"내 상황을 적으면, 대본이 내 이야기로 바뀝니다"),
+      h("p",{class:"small",style:"max-width:68ch;padding:8px 12px;border-radius:8px;background:var(--sunk)"},"이 페이지의 질문들은 내 대본을 만들기 위해 이 사이트가 묻는 것입니다. 시험에서 이렇게 묻거나 고르게 하지 않습니다. 시험에서 고르는 건 맨 위 '내가 실제로 하는 활동'(서베이 4~7번)과 '서베이 3번(거주)' 같은 서베이 항목뿐입니다."),
       h("p",{class:"muted",style:"max-width:68ch"},"내가 실제로 겪은 이야기여야 시험장에서 자연스럽게 나오고, 외우기도 훨씬 쉽습니다. 영어 칸은 영어로 적어 주세요. 이름과 장소는 로마자로 적으면 됩니다(예: Hongdae, Han River Park). 대본은 저장한 뒤 한 문장씩 직접 고칠 수도 있습니다.")),
     actBox,
     h("div",{class:"grid2"},
@@ -1131,6 +1133,8 @@ function renderMe(){
     const ok=n>=12&&!short.length;
     cnt.textContent=n+"개 선택 · "+(ok?(n>12?"서베이 조건을 채웠어요. 다만 고른 게 많을수록 나올 수 있는 주제도 늘어나서, 보통 딱 12개를 권해요. 준비하기 어려운 항목부터 빼 보세요.":"서베이 조건을 채웠어요."):[n<12?"합계 12개 이상 필요 ("+(12-n)+"개 더)":"",short.length?"부족: "+short.join(", "):""].filter(Boolean).join(" · "));
     cnt.style.color=ok?"var(--ok)":"var(--warn)";
+    const exN=checked.filter(a=>a.sec==="운동"&&a.id!=="noex").length, nx=document.getElementById("noexNote");
+    if(nx){ nx.hidden=!(on("noex")&&exN>0); nx.textContent="'운동을 전혀 하지 않음'을 다른 운동("+exN+"개)과 같이 골랐어요. 수험 자료의 국룰도 개수 채우기로 이렇게 같이 고르지만, 그러면 운동 루틴 질문과 '왜 운동을 안 하나요' 질문이 둘 다 나올 수 있어 두 답을 모두 준비해야 해요. 운동은 1개 이상이면 되니, 12개가 모자랄 때만 고르세요."; }
   }
   sync();
 
@@ -1257,7 +1261,7 @@ function renderGuide(){
           h("div",{class:"s"},h("h4",null,"2. 학생"),h("b",null,"★ 아니요 → 수강 후 5년 이상 지남"),
             h("p",{class:"small",style:"margin-top:6px"},"'예'를 고르면 학교·수업·과제 같은 학업 질문이 나올 수 있고, 어휘 부담이 큽니다. '아니요 + 5년 이상'은 학업 주제를 가장 멀리 밀어내는 선택이라 대부분 이렇게 고릅니다(한 집계에서 비학생 선택자의 82%)."),
             (hasProfile()&&["graduating","enrolled","leave"].includes(st))?h("p",{class:"small",style:"margin-top:6px"},"실제로 학생이어도 괜찮습니다. 서베이는 질문 주제를 정하는 용도라 실제와 대조하지 않는다고 알려져 있습니다. 1번 자기소개는 채점에서 빠진다는 얘기가 많아서, 자기소개에서는 사실대로 '대학생'이라고 해도 됩니다(공식 확인은 아님)."):null),
-          (()=>{ const real=hasProfile()?S.profile.live:"alone", pick=hasProfile()&&S.profile.surveyLive==="alone"?"alone":real;
+          (()=>{ const real=hasProfile()&&S.profile.live?S.profile.live:"alone", pick=hasProfile()&&S.profile.surveyLive==="alone"?"alone":real;
             const name={alone:"개인 주택이나 아파트에 홀로 거주",friend:"친구나 룸메이트와 함께 주택이나 아파트에 거주",family:"가족과 함께 주택이나 아파트에 거주",dorm:"학교 기숙사"};
             return h("div",{class:"s"},h("h4",null,"3. 거주"),h("b",null,(pick==="alone"?"★ ":"")+name[pick]),
               h("p",{class:"small",style:"margin-top:6px"},"★추천은 '홀로 거주'입니다. 가족·룸메이트와 산다고 하면 그 사람들을 묘사하거나 관계를 묻는 질문이 더 나올 수 있고, 기숙사는 기숙사 생활 질문이 나옵니다."),
