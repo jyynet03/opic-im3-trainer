@@ -220,6 +220,7 @@ const FRAMES = {
   solve:[["상황","Hi, it's me. I'm afraid I have some bad news."],["문제","I just ___, but ___. I'm so sorry."],["대안 1","So I have a few options. First, we could ___."],["대안 2","Or, how about ___ instead?"],["대안 3","Otherwise, I can ___."],["마무리","Which one do you prefer? Let me know. Sorry again."]],
   ava:[["반응","Oh, you ___ too? That's interesting."],["도입","I have some questions for you."],["질문 1~2","Where ___? How long have you ___?"],["질문 3~4","What's your favorite ___? Who do you ___ with?"],["마무리","Okay, thanks Ava. I'd love to hear about it."]],
   compare:[["도입","That's a good question. Things have changed a lot."],["과거","In the past, people used to ___."],["현재","But these days, most people ___."],["이유","I think that's because ___."],["내 생각","Personally, I like ___ better, because ___."],["마무리","So that's how ___ has changed."]],
+  no:[["솔직히","Hmm, to be honest, I don't really ___ that often. / I've never ___."],["이유","It's not that I don't like it. I'm just usually busy with ___."],["대신","Instead, I usually ___. That's more my style."],["주변 사람","But my friend ___ really loves it, and ___."],["관련 기억","Actually, I remember ___ when I was a kid."],["마무리","Maybe I'll give it a try someday. That's all I can say about it."]],
   issue:[["도입","Well, one issue people talk about these days is ___."],["설명","The problem is that ___."],["예시","For example, ___."],["원인/결과","Because of this, ___."],["해결/의견","I think we should ___."],["마무리","So that's the issue I'd like to talk about."]]
 };
 /* topics: id, cat(survey|random|rp|ava|adv), ko, qs:[type, en, modelKey] */
@@ -281,6 +282,10 @@ const TOPICS = [
   ["desc","You indicated that you like riding a bike. Where do you usually ride, and why do you like that place?"],
   ["routine","Tell me about your typical bike ride, from start to finish."],
   ["past","Tell me about a memorable experience you had while riding a bike."]]},
+ {id:"homefit",cat:"survey",ko:"홈트",qs:[
+  ["desc","You indicated that you exercise at home. Where in your home do you work out, and what do you use for your workouts?"],
+  ["routine","Tell me about your home workout routine. When do you do it, and what exercises do you usually do?"],
+  ["past","Tell me how you first started working out at home. Why did you start, and how has it changed since then?"]]},
  {id:"recycle",cat:"random",ko:"재활용",qs:[
   ["desc","Tell me about recycling in your country. What kinds of things do people recycle?"],
   ["routine","How do you recycle at home? Describe the process step by step."],
@@ -389,6 +394,7 @@ const ACTS=[
  {id:"walk",sec:"운동",ko:"걷기",topic:"walk",en:"going for walks",ing:"taking a walk"},
  {id:"gym",sec:"운동",ko:"헬스",topic:"gym",en:"working out at the gym",ing:"working out at the gym"},
  {id:"bike",sec:"운동",ko:"자전거",topic:"bike",en:"riding my bike",ing:"riding my bike"},
+ {id:"homefit",sec:"운동",ko:"홈트 (집에서 운동)",survey:"홈트 → 서베이에서는 헬스·요가 등 가장 가까운 항목",topic:"homefit",en:"working out at home",ing:"working out at home"},
  {id:"domestic",sec:"휴가",ko:"국내 여행",topic:"travel",en:"traveling around Korea",ing:"on a trip in Korea"},
  {id:"abroad",sec:"휴가",ko:"해외 여행",topic:"travel",en:"traveling abroad",ing:"on a trip abroad"},
  {id:"stay",sec:"휴가",ko:"집에서 보내는 휴가",topic:"stay",en:"relaxing at home on vacation",ing:"at home during my vacation"}
@@ -396,9 +402,10 @@ const ACTS=[
 const DEFAULT_ACTS=["movie","show","concert","park","beach","cafe","music","jog","walk","domestic","abroad","stay"];
 const actById=id=>ACTS.find(a=>a.id===id);
 
-const P_DEF={name:"",age:"",status:"graduating",major:"",job:"",live:"friend",mate:"",area:"",htype:"apartment",rooms:"two",fav:"room",since:"",pers:"outgoing",acts:[],park:"",parkFreq:"two or three times a week",parkWith:"friends",movie:"",movieAbout:"",movieWhen:"last year",movieWith:"my friend",movieWhy:"touching",trip:"",tripWhen:"Last summer",tripWith:"my two best friends",tripDays:"three days",tripEvent:"rain",epAct:"",epWhen:"last year",epWith:"friends",epEvent:"rain",extra:""};
+const P_DEF={name:"",age:"",status:"graduating",major:"",job:"",live:"friend",mate:"",mateG:"",area:"",htype:"apartment",rooms:"two",fav:"room",since:"",pers:"outgoing",acts:[],park:"",parkFreq:"two or three times a week",parkWith:"friends",movie:"",movieAbout:"",movieWhen:"last year",movieWith:"my friend",movieWhy:"touching",trip:"",tripWhen:"Last summer",tripWith:"my two best friends",tripDays:"three days",tripEvent:"rain",epAct:"",epWhen:"last year",epWith:"friends",epEvent:"rain",extra:""};
 const OPT={
  status:[["graduating","대학생, 내년 졸업 예정"],["enrolled","대학생 (재학 중)"],["leave","휴학 중"],["graduated","졸업함 (취업 준비 등)"],["working","직장인"]],
+ mateG:[["","정하지 않음 (이름으로만 부르기)"],["he","남자 (he)"],["she","여자 (she)"]],
  live:[["friend","친구·룸메이트와 함께"],["alone","혼자"],["family","가족과 함께"],["dorm","기숙사"]],
  htype:[["apartment","아파트"],["officetel","오피스텔·원룸"],["villa","빌라"],["house","주택"]],
  rooms:[["one","방 1개"],["two","방 2개"],["three","방 3개"],["four","방 4개"]],
@@ -441,6 +448,7 @@ const ROUTINES={
  walk:["조깅·걷기 루틴","walk",`Well, I __WALK__ about three times a week. I usually go in the evening after dinner. First, I change into comfortable clothes and put on my sneakers. Then I stretch a little so I don't get hurt. I usually go along a path near my place for about forty minutes. While I'm out, I listen to music or a podcast. After that, I come home, take a shower, and drink a lot of water. It really helps me clear my mind and sleep better. So yeah, that's my routine.`],
  gym:["헬스 루틴","gym",`Well, I go to the gym about three times a week. It's only five minutes from my place, so it's really convenient. First, I warm up on the treadmill for about ten minutes. Then I do some weight training, like squats and push-ups. I try to focus on different body parts each day. After that, I stretch and cool down. The whole workout takes about an hour. It's tiring, but I feel great afterwards. So yeah, that's my gym routine.`],
  bike:["자전거 루틴","bike",`Well, I ride my bike maybe twice a week, usually on weekends. There's a bike path near my place. First, I check my tires and put on my helmet. Then I ride along the path for about an hour. I usually stop at a convenience store in the middle and grab a drink. The view is really nice, especially in spring and fall. Sometimes I ride with my friends, and we have a little race, haha. After riding, I feel so refreshed. So yeah, that's my typical bike ride.`],
+ homefit:["홈트 루틴","homefit",`Well, I work out at home about three or four times a week, usually in the evening. I don't go to the gym, because working out at home is so convenient, and I can save money. First, I lay out my yoga mat in my room. Then I play a workout video on YouTube. I usually follow a thirty-minute routine with squats, lunges, and planks. Sometimes I do some stretching or yoga, too. After that, I take a shower and drink a big glass of water. Honestly, it's not easy to stay motivated alone, but I feel much healthier these days. So yeah, that's my home workout routine.`],
  stay:["집에서 보내는 휴가","stay",`Well, when I spend my vacation at home, I usually take it easy. I sleep in until late morning. After a late brunch, I watch movies or dramas that I couldn't watch during busy weeks. Sometimes I invite my friends over, and we order delivery food. I also try to clean my room and organize my stuff. In the evening, I go for a short walk around my neighborhood. It's not exciting, but it's really relaxing, and I can recharge. So yeah, that's how I usually spend my vacation at home.`]
 };
 /* the question each script answers (also used by the AI rewrite; the server keeps the same whitelist) */
@@ -462,11 +470,37 @@ const SCRIPT_Q={
  r_gym:"What do you usually do at the gym? (루틴)",
  r_bike:"Tell me about your typical bike ride. (루틴)",
  r_stay:"Describe a typical day of your vacation at home. (루틴)",
+ r_homefit:"Tell me about your home workout routine. (루틴)",
  rp_ask:"이번 주말 친구와 영화를 보려고 극장에 전화해 질문 3~4개 하기.",
  rp_solve:"극장에 갔더니 표가 매진. 친구에게 전화해 상황 설명하고 대안 2~3개 제시.",
  ava:"Ava가 \"I live in an apartment, too. Ask me three or four questions about my home.\"이라고 함. Ava에게 질문 3~4개."
 };
 
+/* topics the learner does NOT do: say so honestly in English, then bridge to what they do */
+const NEG={
+ movie:["I don't really go to the movies that often","watching movies at a theater"],
+ concert:["I've never actually been to a concert","going to concerts"],
+ park:["I don't really go to the park that often","going to the park"],
+ beach:["I don't go to the beach very often","going to the beach"],
+ cafe:["I don't go to cafes that often","going to cafes"],
+ music:["I'm not really a big music person","listening to music"],
+ walk:["I don't really go jogging or walking for exercise","jogging or walking"],
+ travel:["I haven't traveled much, to be honest","traveling"],
+ stay:["I don't usually spend my vacations at home","staying home on vacation"],
+ shopping:["I'm not really into shopping","shopping"],
+ tv:["I don't watch TV that much these days","watching TV"],
+ cook:["I don't really cook at home","cooking"],
+ gym:["I don't go to the gym","working out at the gym"],
+ bike:["I don't really ride a bike","riding a bike"],
+ homefit:["I don't really work out at home","working out at home"]
+};
+for(const t in NEG) SCRIPT_Q["no_"+t]="학습자가 하지 않는 주제("+NEG[t][1]+")에 대한 질문을 받았을 때: 솔직히 잘 안 한다/해 본 적 없다고 자연스럽게 말하고, 대신 실제로 하는 활동으로 이어 가며 1분 이상 말하는 답변";
+function noScript(topic,p){
+  p=p||prof(); const n=NEG[topic]; if(!n) return "";
+  const mine=p.acts.map(id=>actById(id).en).filter((v,i,a)=>a.indexOf(v)===i&&v!==n[1]);
+  const inst=mine.length>=2?mine[0]+" and "+mine[1]:mine.length?mine[0]:"just relaxing at home";
+  return `Hmm, to be honest, ${n[0]}. It's not that I don't like it. I'm just usually busy with other things. Instead, when I have some free time, I usually enjoy ${inst}. That's more my style. But actually, some of my friends really love ${n[1]}, and they always tell me how fun it is. Sometimes they ask me to join them, and I think I should say yes more often. Maybe I'll give it a try someday. Anyway, that's pretty much all I can say about ${n[1]}.`;
+}
 function hasProfile(){return !!(S.profile&&S.profile.saved);}
 function myActs(){ const a=hasProfile()&&Array.isArray(S.profile.acts)?S.profile.acts:DEFAULT_ACTS; return ACTS.filter(x=>a.includes(x.id)).map(x=>x.id); }
 function hasAct(id){ return myActs().includes(id); }
@@ -534,6 +568,9 @@ function myScripts(p){
     const walk=p.acts.includes("jog")&&p.acts.includes("walk")?"go for a walk or a jog":p.acts.includes("jog")?"go jogging":"go for a walk";
     list.push(["r_"+t,title,topic,1,txt.replace("__WALK__",walk)]);
   }
+  const ownT=[]; for(const id of p.acts){ const t=actById(id).topic; if(!ownT.includes(t)) ownT.push(t); }
+  ["park","concert","movie","beach","cafe","travel","music","walk","tv","shopping","cook","gym","bike","homefit","stay"].filter(t=>!ownT.includes(t)).slice(0,2)
+    .forEach(t=>{ const tp=TOPICS.find(x=>x.id===t); list.push(["no_"+t,"안 하는 주제 말하기 ("+(tp?tp.ko:t)+")",t,0,noScript(t,p)]); });
   list.push(["rp_ask","롤플레이 질문하기","rp_movie",0,MODELS.rp_ask],["rp_solve","롤플레이 문제해결","rp_movie",1,MODELS.rp_solve],
     ["ava","Ava에게 질문","ava",0,`Oh, you live in an apartment? ${p.htype==="apartment"?"Me too! ":""}That's cool. I have some questions about your home. First, where is your apartment? Is it in a big city? How long have you lived there? And how many rooms does it have? What's your favorite room, and why? Lastly, do you live alone or with someone? Okay, thanks, Ava. I'd love to hear about it.`]);
   return list;
@@ -541,16 +578,21 @@ function myScripts(p){
 /* {text, mine}: the learner's own edit > AI rewrite > profile template; otherwise the example person's answer */
 function modelFor(key){
   if(!key) return null;
+  if(/^(q_|no_)/.test(key)&&S.myScripts&&S.myScripts[key]) return {text:S.myScripts[key],mine:true};
+  if(key.startsWith("no_")&&hasProfile()&&NEG[key.slice(3)]) return {text:(S.aiModels&&S.aiModels[key])||noScript(key.slice(3)),mine:true};
   if(hasProfile()){
     const row=myScripts().find(r=>r[0]===key);
     if(row) return {text:(S.myScripts&&S.myScripts[key])||(S.aiModels&&S.aiModels[key])||row[4],mine:true};
   }
   return MODELS[key]?{text:MODELS[key],mine:false}:null;
 }
+function isNotMine(t){ return hasProfile()&&t.cat==="survey"&&!!NEG[t.id]&&!myTopics().includes(t.id); }
 function getModel(key){ const m=modelFor(key); return m?m.text:""; }
 /* which script belongs to a practice question */
 function scriptKeyFor(t,qi){
   const q=t.qs[qi]; if(!q) return null;
+  const qk="q_"+t.id+"_"+qi; if(S.myScripts&&S.myScripts[qk]) return qk;
+  if(isNotMine(t)) return "no_"+t.id;
   if(q[2]) return q[2];
   if(!hasProfile()) return null;
   const rows=myScripts();
@@ -562,7 +604,7 @@ function scriptKeyFor(t,qi){
 function profileSummary(){
   const p=prof(); const lab=(k,v)=>((OPT[k]||[]).find(o=>o[0]===v)||[,v])[1];
   const acts=p.acts.map(id=>actById(id).ko).join(", ")||"없음";
-  let s=`이름 ${p.name}, 나이 ${p.age}, ${lab("status",p.status)}${p.status==="working"?(p.job?" ("+p.job+")":""):", 전공 "+p.major}, 거주: ${lab("live",p.live)}${p.live==="friend"||p.live==="family"?" ("+p.mate+")":""}, ${lab("htype",p.htype)}, 지역 ${p.area}, 성격 ${lab("pers",p.pers)}, 실제로 하는 활동: ${acts} (이 목록에 없는 활동을 한다고 쓰지 말 것)`;
+  let s=`이름 ${p.name}, 나이 ${p.age}, ${lab("status",p.status)}${p.status==="working"?(p.job?" ("+p.job+")":""):", 전공 "+p.major}, 거주: ${lab("live",p.live)}${p.live==="friend"||p.live==="family"?" ("+p.mate+")":""}${p.live==="friend"?(p.mateG?" ["+p.mate+"는 "+p.mateG+"로 부른다]":" ["+p.mate+"의 성별은 모름: "+p.mate+"를 he/she로 부르지 말고 매번 이름으로 부른다]"):""}, ${lab("htype",p.htype)}, 지역 ${p.area}, 성격 ${lab("pers",p.pers)}, 실제로 하는 활동: ${acts} (이 목록에 없는 활동을 한다고 쓰지 말 것)`;
   if(p.acts.includes("park")) s+=`, 자주 가는 공원 ${p.park}`;
   if(p.acts.includes("movie")) s+=`, 기억에 남는 영화 ${p.movie}`;
   if(p.acts.includes("domestic")||p.acts.includes("abroad")) s+=`, 기억에 남는 여행 ${p.trip}(${p.tripWhen}, ${p.tripWith})`;
@@ -604,6 +646,7 @@ const BANK = [
  {k:"과거 경험 (IM3 핵심)",items:[["That reminds me of something that happened last year.","작년에 있었던 일이 생각나네요."],["It was about two years ago.","2년 전쯤이었어요."],["At first, everything was fine.","처음엔 다 괜찮았어요."],["But suddenly,","그런데 갑자기"],["I didn't know what to do.","어떻게 해야 할지 몰랐어요."],["Luckily,","다행히"],["It turned out that","알고 보니"],["Looking back,","돌이켜 보면"],["Since then, I've always","그 이후로 저는 항상"],["I'll never forget that day.","그날을 절대 잊지 못할 거예요."]]},
  {k:"롤플레이",items:[["Hi, I'm calling to ask about","~에 대해 문의하려고 전화했어요"],["I have a few questions.","몇 가지 여쭤볼게요."],["Could you tell me","~를 알려주실 수 있나요"],["Is it possible to","~하는 게 가능한가요"],["Do I need to make a reservation?","예약해야 하나요?"],["I'm afraid I have some bad news.","안 좋은 소식이 있어."],["I should've checked in advance.","미리 확인했어야 했는데."],["How about ~ instead?","대신 ~하는 건 어때?"],["Otherwise, we could","아니면 ~할 수도 있어"],["Let me know what you think.","네 생각 알려줘."]]},
  {k:"비교 (과거 vs 현재)",items:[["In the past, people used to","예전엔 사람들이 ~하곤 했어요"],["But these days,","하지만 요즘엔"],["Compared to the past,","예전에 비하면"],["It's much more ~ than before.","예전보다 훨씬 ~해요"],["I think that's because","그 이유는 ~ 때문인 것 같아요"],["Personally, I prefer","개인적으로 ~가 더 좋아요"]]},
+ {k:"안 하는 것·안 해 본 것 말하기",items:[["To be honest, I don't really go to the park that often.","솔직히 공원은 잘 안 가요."],["I've never actually been to a concert.","사실 콘서트에 가 본 적이 없어요."],["I haven't done that in a long time.","그거 안 한 지 오래됐어요."],["I'm not really into it.","그건 별로 제 취향이 아니에요."],["It's not that I don't like it.","싫어하는 건 아니에요."],["I'm usually busy with other things.","보통 다른 일로 바빠요."],["Instead, I usually ~.","대신 저는 보통 ~해요."],["That's more my style.","그게 더 제 스타일이에요."],["My friend is really into it, though.","그래도 제 친구는 그걸 정말 좋아해요."],["Maybe I'll give it a try someday.","언젠가 한번 해 볼지도 몰라요."]]},
  {k:"마무리",items:[["So yeah, that's about it.","네, 그 정도예요."],["That's all I can say about it.","그게 제가 말할 수 있는 전부예요."],["So that's my typical routine.","그게 제 평소 루틴이에요."],["Anyway, it was a great experience.","아무튼 좋은 경험이었어요."],["I hope I can go there again soon.","곧 다시 가고 싶어요."]]}
 ];
 
@@ -776,6 +819,45 @@ function renderToday(){
   }
 }
 
+/* ================= KOREAN → ENGLISH SCRIPT ================= */
+function koBox(question,apply,applyLabel){
+  if(!CAP.sample) return h("p",{class:"small muted"},"한국어 → 영어 대본 바꾸기는 AI가 연결된 화면에서 쓸 수 있습니다.");
+  const ta=h("textarea",{style:"min-height:120px;font-family:var(--f-body)","aria-label":"한국어로 쓴 답",placeholder:"예: 솔직히 공원은 잘 안 가. 싫은 건 아닌데 주말엔 보통 집에서 홈트하거나 드라마 봐. 룸메이트는 한강 자주 가는데 나도 같이 가 보고 싶긴 해."});
+  const out=h("div",{class:"stack"});
+  const btn=h("button",{class:"primary small",onclick:async()=>{
+    const ko=ta.value.trim(); if(!ko){toast("한국어로 먼저 적어 주세요.");return;}
+    btn.disabled=true; const old=btn.textContent; btn.textContent="바꾸는 중… (15~30초)"; out.innerHTML="";
+    const prompt=`너는 OPIc 대비 영어 스피킹 코치다. 아래는 학습자가 한국어로 쓴 답변 내용이다. 이것을 학습자가 시험에서 실제로 말할 영어 대본으로 바꿔라.
+조건:
+- 직역하지 말고 원어민이 말하듯 자연스러운 구어체로. IM3~IH 수준의 쉬운 단어. well, actually, you know 같은 표현을 조금 섞는다.
+- 10~14문장 정도. 내용이 짧으면 연결어·이유·감정을 조금 보태되, 학습자가 쓰지 않은 사실(장소·사람·사건)은 지어내지 마라.
+- 질문 유형에 맞게 쓴다. 과거 경험이면 과거형을 끝까지 유지한다.
+- "잘 안 한다", "해 본 적 없다" 같은 부정 내용은 그대로 살려 자연스럽게 표현한다.
+- 사람 이름은 학습자 정보에 적힌 영문 표기를 그대로 쓴다. 성별을 알 수 없는 사람에게 he/she를 붙이지 말고 이름이나 my friend 같은 말로 부른다.
+JSON 하나로만 답하라: {"en":"영어 대본","phrases":[{"ko":"학습자 원문 표현","en":"그걸 영어로 자연스럽게 말하는 법"}]} phrases는 학습자가 익혀 두면 좋은 표현 최대 5개.
+
+[질문]
+${question}
+${hasProfile()?"\n[학습자 정보]\n"+profileSummary():""}
+
+[학습자가 한국어로 쓴 답]
+${ko.slice(0,2000)}`;
+    try{
+      const r=await askAI(prompt,"translate",{question:String(question).slice(0,600),ko:ko.slice(0,2000),profile:hasProfile()?profileSummary():""});
+      const en=r&&typeof r.en==="string"?r.en.trim():""; if(!en) throw {code:"empty"};
+      const ph=Array.isArray(r.phrases)?r.phrases.slice(0,5):[];
+      out.append(h("div",{class:"sunk stack"},
+        h("div",{class:"row",style:"justify-content:space-between"},h("b",{class:"small"},"영어 대본"),h("div",{class:"row"},h("button",{class:"small",onclick:(e)=>speak(en.slice(0,1990),e.currentTarget)},"▶ 듣기"),h("button",{class:"ghost small",onclick:stopSpeak},"■"))),
+        h("p",{class:"model"},en),
+        (hasProfile()&&S.profile.live==="friend"&&!S.profile.mateG&&/(he|she|him|her|his|hers)/i.test(en))?h("p",{class:"small",style:"color:var(--warn)"},"he/she가 들어간 문장이 있어요. 성별을 정하지 않은 사람을 가리킨다면 이름으로 바꿔 주세요."):null,
+        ph.length?h("div",{class:"stack",style:"gap:6px"},h("b",{class:"small"},"이렇게 말하면 돼요"),...ph.map(p=>h("div",{class:"fix"},h("div",{class:"small muted"},String(p.ko||"")),h("div",{class:"en"},String(p.en||""))))):null,
+        h("div",{class:"row"},h("button",{class:"primary small",onclick:()=>apply(en)},applyLabel||"내 대본으로 저장"))));
+    }catch(e){ toast(e&&e.code==="rate_limited"?"요청이 많아요. 1분쯤 뒤에 다시 눌러 주세요.":"영어로 바꾸지 못했어요. 잠시 뒤 다시 시도해 주세요."); }
+    finally{ btn.disabled=false; btn.textContent=old; }
+  }},"영어 대본으로 바꾸기");
+  return h("div",{class:"stack"},h("p",{class:"small muted"},"하고 싶은 말을 한국어로 편하게 쓰세요. 말하는 영어로 바꿔 드립니다. 직역이 아니라 시험에서 실제로 말할 문장으로 바꿉니다."+(CAP.proxy?" "+AI_NOTE:"")),ta,h("div",{class:"row"},btn),out);
+}
+
 /* ================= MY STORY VIEW ================= */
 function rerenderAll(){ flushProfile(); profDirty=false; document.getElementById("v-guide").innerHTML=""; renderGuide(); renderPractice(); renderMe(); if(!document.getElementById("v-today").hidden) renderToday(); }
 /* store a pending edit before anything redraws the form */
@@ -814,7 +896,7 @@ function renderMe(){
     actBox,
     h("div",{class:"grid2"},
       box("box-basic","기본 정보",fld("영어 이름","name","Minji"),fld("나이","age","23"),sel("지금 상태","status"),fld("전공 (영어)","major","business, computer science"),fld("하는 일 (영어, 선택)","job","an office worker / a nurse"),sel("성격","pers")),
-      box("box-home","사는 곳",sel("누구와 사나요","live"),fld("같이 사는 사람 (영어)","mate","Jiwoo / my parents and my sister","친구와 살면 친구 이름, 가족과 살면 my parents처럼"),fld("지역 (영어)","area","Mapo, Seoul"),
+      box("box-home","사는 곳",sel("누구와 사나요","live"),fld("같이 사는 사람 (영어)","mate","Jiwoo / my parents and my sister","친구와 살면 친구 이름, 가족과 살면 my parents처럼"),sel("같이 사는 사람을 영어로 부를 때","mateG"),fld("지역 (영어)","area","Mapo, Seoul"),
         h("div",{class:"grid2",style:"grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px"},sel("집 형태","htype"),sel("방 개수","rooms")),
         sel("집에서 제일 좋아하는 곳","fav"),fld("여기 산 지 얼마나 (영어)","since","two years / six months")),
       box("box-park","공원",fld("자주 가는 공원 (영어)","park","Han River Park"),sel("얼마나 자주","parkFreq"),sel("누구와","parkWith")),
@@ -847,7 +929,7 @@ function renderMe(){
     const vis=(id,show)=>{const el=document.getElementById(id); if(el) el.hidden=!show;};
     vis("box-park",on("park")); vis("box-movie",on("movie")); vis("box-trip",on("domestic")||on("abroad")); vis("box-ep",checked.length>0);
     const st=document.getElementById("pf-status").value, lv=document.getElementById("pf-live").value;
-    vis("wrap-major",st!=="working"); vis("wrap-job",st==="working"); vis("wrap-mate",lv==="friend"||lv==="family");
+    vis("wrap-major",st!=="working"); vis("wrap-job",st==="working"); vis("wrap-mate",lv==="friend"||lv==="family"); vis("wrap-mateG",lv==="friend");
     ["parkWith","epWith"].forEach(k=>{const s=document.getElementById("pf-"+k); if(s){ const o=[...s.options].find(o=>o.value==="mate"); if(o) o.hidden=!(lv==="friend"||lv==="family"); }});
     const cur=epSel.value||p.epAct; epSel.innerHTML="";
     checked.forEach(a=>{const o=h("option",{value:a.id},a.ko); if(a.id===cur) o.selected=true; epSel.append(o);});
@@ -866,7 +948,9 @@ function renderMe(){
     const src=!hasProfile()?"예시":own?"직접 고침":ai?"AI":"틀";
     const body=h("p",{class:"model"},txt);
     const ed=h("textarea",{id:"ed-"+key,style:"min-height:200px","aria-label":title+" 고치기"}); ed.value=txt;
-    const edWrap=h("div",{class:"stack",hidden:true},ed,h("div",{class:"row"},
+    const edWrap=h("div",{class:"stack",hidden:true},ed,
+      h("details",null,h("summary",{class:"small",style:"cursor:pointer;font-weight:700"},"한국어로 쓰고 영어로 바꾸기"),h("div",{style:"margin-top:8px"},koBox(SCRIPT_Q[key]||title,en=>{ed.value=en;ed.focus();toast("영어 대본을 편집 칸에 넣었어요. 확인하고 '저장'을 누르세요.");},"편집 칸에 넣기"))),
+      h("div",{class:"row"},
       h("button",{class:"primary small",onclick:()=>{ S.myScripts=Object.assign({},S.myScripts||{},{[key]:ed.value.trim()}); save(); renderMe(); renderPractice(); toast("고친 대본을 저장했어요."); }},"저장"),
       h("button",{class:"small",onclick:()=>{edWrap.hidden=true;body.hidden=false;}},"취소")));
     list.append(h("div",{class:"card stack"},
@@ -904,33 +988,42 @@ function autosaveProfile(){
 })();
 async function aiScripts(btn){
   if(!CAP.sample) return;
-  const c=collectProfile(); S.profile=Object.assign({},c,{saved:true}); save();
+  flushProfile(); autosaveProfile(); const c=collectProfile();
   const keys=myScripts().map(r=>r[0]).filter(k=>SCRIPT_Q[k]);
-  btn.disabled=true; const old=btn.textContent; btn.textContent="쓰는 중… (20~40초)";
-  const prompt=`너는 OPIc 대비 영어 스피킹 코치다. 아래 학습자의 실제 정보를 바탕으로, 학습자가 시험에서 '자기 이야기'로 말할 답변 대본을 영어로 써라.
+  const chunks=[]; for(let i=0;i<keys.length;i+=6) chunks.push(keys.slice(i,i+6)); // small batches so no answer gets cut off
+  btn.disabled=true; const old=btn.textContent;
+  const promptFor=ks=>`너는 OPIc 대비 영어 스피킹 코치다. 아래 학습자의 실제 정보를 바탕으로, 학습자가 시험에서 '자기 이야기'로 말할 답변 대본을 영어로 써라.
 조건:
 - IM3~IH 수준, 각 대본 10~14문장. 한국인 학습자가 실제로 말할 법한 쉬운 구어체. well, actually, you know 같은 표현을 조금 섞는다. 어려운 단어는 피한다.
 - 연결어를 다양하게 쓰고, 경험 문제는 과거형을 끝까지 유지한다.
 - 학습자 정보와 어긋나는 사실을 절대 지어내지 마라. 학습자가 하지 않는 활동(실제로 하는 활동 목록에 없는 것)을 한다고 쓰지 마라. 정보가 없는 디테일은 평범하고 그럴듯하게 채운다. [대괄호]로 비어 있는 값은 그대로 [대괄호]로 남긴다.
 - 한국어로 적힌 정보는 자연스러운 영어로 옮겨 쓴다.
+- 사람 이름은 학습자 정보에 적힌 영문 표기를 그대로 쓴다. 성별을 알 수 없는 사람에게 he/she를 붙이지 말고 이름이나 my friend 같은 말로 부른다.
 문항:
-${keys.map(k=>k+": "+SCRIPT_Q[k]).join("\n")}
-JSON 하나로만 답하라. 키는 위 문항 이름 그대로: {${keys.map(k=>'"'+k+'":""').join(",")}}
+${ks.map(k=>k+": "+SCRIPT_Q[k]).join("\n")}
+JSON 하나로만 답하라. 키는 위 문항 이름 그대로: {${ks.map(k=>'"'+k+'":""').join(",")}}
 
 [학습자 정보 요약]
 ${profileSummary()}
 
 [입력 원본]
 ${JSON.stringify(c).slice(0,3000)}`;
-  try{
-    const r=await askAI(prompt,"scripts",{summary:profileSummary(),raw:c,keys});
-    const out={}; for(const k of keys){ if(r&&typeof r[k]==="string"&&r[k].trim()) out[k]=r[k].trim(); }
-    if(!Object.keys(out).length) throw {code:"empty"};
-    S.aiModels=out; save(); rerenderAll(); toast("AI가 내 대본을 새로 썼어요."+(S.myScripts&&Object.keys(S.myScripts).length?" 직접 고친 대본은 그대로 뒀어요.":""));
-  }catch(e){
-    btn.disabled=false; btn.textContent=old;
-    toast(e&&e.code==="rate_limited"?"요청이 많아요. 1분쯤 뒤에 다시 눌러 주세요.":e&&e.code==="not_granted"?"AI 사용이 허용되지 않았어요. 틀 대본으로 연습할 수 있어요.":"대본을 받지 못했어요. 잠시 뒤 다시 시도해 주세요.");
+  const out={}; let failed=0;
+  for(let i=0;i<chunks.length;i++){
+    btn.textContent="쓰는 중… "+(i+1)+"/"+chunks.length;
+    try{
+      const r=await askAI(promptFor(chunks[i]),"scripts",{summary:profileSummary(),raw:c,keys:chunks[i]});
+      for(const k of chunks[i]){ if(r&&typeof r[k]==="string"&&r[k].trim()) out[k]=r[k].trim(); }
+    }catch(e){
+      failed++;
+      if(e&&e.code==="not_granted"){ toast("AI 사용이 허용되지 않았어요. 틀 대본으로 연습할 수 있어요."); break; }
+      if(e&&e.code==="rate_limited"){ toast("요청이 많아서 일부만 썼어요. 1분쯤 뒤에 다시 누르면 나머지를 씁니다."); break; }
+    }
   }
+  btn.disabled=false; btn.textContent=old;
+  if(!Object.keys(out).length){ toast("대본을 받지 못했어요. 잠시 뒤 다시 시도해 주세요."); return; }
+  S.aiModels=Object.assign({},S.aiModels||{},out); save(); rerenderAll();
+  toast("AI가 대본 "+Object.keys(out).length+"개를 새로 썼어요."+(failed?" 일부는 실패해서 기존 대본을 뒀어요.":"")+(S.myScripts&&Object.keys(S.myScripts).length?" 직접 고친 대본은 그대로 뒀어요.":""));
 }
 
 /* ================= GUIDE ================= */
@@ -958,7 +1051,7 @@ function renderGuide(){
       h("p",{class:"muted"},hasProfile()?"'내 이야기'에서 체크한 활동으로 만든 조합입니다. 서베이에서 고른 항목이 질문으로 돌아오니, 실제로 해 본 것만 고르는 게 가장 말하기 쉽습니다.":"서베이에서 고른 항목이 질문으로 돌아옵니다. 직업·학생 관련 질문을 피하고, 서로 이야기를 재활용할 수 있는 항목끼리 묶는 것이 핵심입니다. '내 이야기'에서 실제로 하는 활동을 체크하면 내 조합으로 바뀝니다."),
       (()=>{
         const st=hasProfile()?S.profile.status:"graduated";
-        const acts=myActs(), bySec=sec=>ACTS.filter(a=>a.sec===sec&&acts.includes(a.id)).map(a=>a.ko);
+        const acts=myActs(), bySec=sec=>ACTS.filter(a=>a.sec===sec&&acts.includes(a.id)).map(a=>a.survey||a.ko);
         const secCard=(n,sec)=>{const l=bySec(sec);return h("div",{class:"s"},h("h4",null,n+". "+sec+" ("+l.length+"개)"),h("b",null,l.length?l.join(", "):"선택 없음"));};
         return h("div",{class:"survey"},
           h("div",{class:"s"},h("h4",null,"1. 직업"),h("b",null,"일 경험 없음"),
@@ -1058,8 +1151,9 @@ function renderPractice(){
       h("div",{class:"row",style:"justify-content:space-between"},h("div",{class:"row"},h("span",{class:"chip acc"},TYPE[type]),h("span",{class:"chip"},t.ko+" · "+(P.idx+1)+"/"+t.qs.length)),
         h("div",{class:"row"},h("button",{onclick:(e)=>speak(q[1],e.currentTarget)},"▶ 질문 듣기"),h("button",{class:"ghost",onclick:stopSpeak,"aria-label":"읽기 멈추기"},"■"))),
       h("p",{class:"qtext"},q[1]),
-      h("details",null,h("summary",{class:"small muted",style:"cursor:pointer"},"한국어 힌트와 답변 틀"),
-        h("ol",{class:"frame",style:"margin-top:10px;padding:0"},(FRAMES[type]||FRAMES.desc).map(([a,b])=>h("li",null,h("b",null,a),h("span",{class:"en"},b))))),
+      isNotMine(t)?h("p",{class:"small",style:"color:var(--warn)"},"내가 체크하지 않은 주제예요. 시험에서는 돌발로 나올 수 있으니 '솔직히 잘 안 해요 → 대신 하는 활동' 순서로 1분 이상 말하는 연습을 하세요."):null,
+      h("details",null,h("summary",{class:"small muted",style:"cursor:pointer"},isNotMine(t)?"안 하는 주제 답변 틀":"한국어 힌트와 답변 틀"),
+        h("ol",{class:"frame",style:"margin-top:10px;padding:0"},(isNotMine(t)?FRAMES.no:(FRAMES[type]||FRAMES.desc)).map(([a,b])=>h("li",null,h("b",null,a),h("span",{class:"en"},b))))),
       h("p",{class:"small muted"},"실전처럼: 질문을 듣고 10초 안에 키워드만 떠올린 뒤 바로 말하세요. 목표 1분 30초~2분.")),
     h("div",{class:"card stack"},
       h("div",{class:"row",style:"justify-content:space-between"},h("div",{class:"row"},micBtn,h("span",{id:"listenDot",hidden:true},h("span",{class:"recdot"})," 듣는 중")),timerEl),
@@ -1071,6 +1165,11 @@ function renderPractice(){
       CAP.proxy?h("p",{class:"small muted"},AI_NOTE):null,
       CAP.dict?null:h("p",{class:"small muted"},"이 브라우저에서는 음성 받아쓰기를 쓸 수 없어요. 크롬이나 엣지에서 열면 마이크로 답할 수 있습니다. 지금은 타이머를 켜고 소리 내어 말한 뒤, 기억나는 대로 적어 분석해 보세요.")),
     result,
+    h("details",{class:"card"},h("summary",{style:"cursor:pointer;font-weight:700"},"한국어로 내 답 쓰고 영어 대본 받기"),
+      h("div",{style:"margin-top:10px"},koBox(q[1],en=>{
+        const rowKey=sk&&hasProfile()&&myScripts().some(r=>r[0]===sk)?sk:("q_"+t.id+"_"+P.idx);
+        S.myScripts=Object.assign({},S.myScripts||{},{[rowKey]:en}); save(); renderPractice(); renderMe(); toast("이 질문의 내 대본으로 저장했어요.");
+      }))),
     model?h("div",{class:"card stack"},
       h("div",{class:"row",style:"justify-content:space-between"},h("h3",null,model.mine?"내 이야기 대본":"IM3 모범답안 (예시 인물)"),h("div",{class:"row"},h("button",{onclick:(e)=>speak(model.text.slice(0,1990),e.currentTarget)},"▶ 듣고 따라 하기"),h("button",{class:"ghost",onclick:stopSpeak},"■"))),
       h("details",null,h("summary",{class:"small muted",style:"cursor:pointer"},"내가 먼저 답한 뒤 펼쳐 보세요"),h("p",{class:"model",style:"margin-top:10px"},model.text)),

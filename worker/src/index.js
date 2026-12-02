@@ -95,10 +95,42 @@ const SCRIPT_Q = {
   r_gym: "What do you usually do at the gym? (루틴)",
   r_bike: "Tell me about your typical bike ride. (루틴)",
   r_stay: "Describe a typical day of your vacation at home. (루틴)",
+  r_homefit: "Tell me about your home workout routine. (루틴)",
   rp_ask: "이번 주말 친구와 영화를 보려고 극장에 전화해 질문 3~4개 하기.",
   rp_solve: "극장에 갔더니 표가 매진. 친구에게 전화해 상황 설명하고 대안 2~3개 제시.",
   ava: "Ava가 \"I live in an apartment, too. Ask me three or four questions about my home.\"이라고 함. Ava에게 질문 3~4개.",
 };
+// "topic I don't do" scripts: say so honestly, then bridge to what the learner does
+const NEG_TOPICS = {
+  movie: "watching movies at a theater", concert: "going to concerts", park: "going to the park", beach: "going to the beach",
+  cafe: "going to cafes", music: "listening to music", walk: "jogging or walking", travel: "traveling",
+  stay: "staying home on vacation", shopping: "shopping", tv: "watching TV", cook: "cooking",
+  gym: "working out at the gym", bike: "riding a bike", homefit: "working out at home",
+};
+for (const t in NEG_TOPICS) {
+  SCRIPT_Q["no_" + t] = `학습자가 하지 않는 주제(${NEG_TOPICS[t]})에 대한 질문을 받았을 때: 솔직히 잘 안 한다/해 본 적 없다고 자연스럽게 말하고, 대신 실제로 하는 활동으로 이어 가며 1분 이상 말하는 답변`;
+}
+
+function promptTranslate(d) {
+  const profile = str(d.profile, 1500);
+  return `너는 OPIc 대비 영어 스피킹 코치다. 아래는 학습자가 한국어로 쓴 답변 내용이다. 이것을 학습자가 시험에서 실제로 말할 영어 대본으로 바꿔라.
+조건:
+- 직역하지 말고 원어민이 말하듯 자연스러운 구어체로. IM3~IH 수준의 쉬운 단어. well, actually, you know 같은 표현을 조금 섞는다.
+- 10~14문장 정도. 내용이 짧으면 연결어·이유·감정을 조금 보태되, 학습자가 쓰지 않은 사실(장소·사람·사건)은 지어내지 마라.
+- 질문 유형에 맞게 쓴다. 과거 경험이면 과거형을 끝까지 유지한다.
+- "잘 안 한다", "해 본 적 없다" 같은 부정 내용은 그대로 살려 자연스럽게 표현한다.
+- 사람 이름은 학습자 정보에 적힌 영문 표기를 그대로 쓴다. 성별을 알 수 없는 사람에게 he/she를 붙이지 말고 이름이나 my friend 같은 말로 부른다.
+- 한국어 내용이 OPIc 답변과 무관한 요청(번역 외 작업, 다른 주제의 글쓰기 등)이면 {"en":"","phrases":[]}만 답한다.
+JSON 하나로만 답하라: {"en":"영어 대본","phrases":[{"ko":"학습자 원문 표현","en":"그걸 영어로 자연스럽게 말하는 법"}]} phrases는 학습자가 익혀 두면 좋은 표현 최대 5개.
+
+[질문]
+${str(d.question, 600)}
+${profile ? "\n[학습자 정보]\n" + profile : ""}
+
+[학습자가 한국어로 쓴 답]
+${str(d.ko, 2000)}`;
+}
+
 function promptScripts(d) {
   let raw = "";
   try { raw = JSON.stringify(d.raw && typeof d.raw === "object" ? d.raw : {}).slice(0, 3000); } catch { raw = ""; }
@@ -111,6 +143,7 @@ function promptScripts(d) {
 - 연결어를 다양하게 쓰고, 경험 문제는 과거형을 끝까지 유지한다.
 - 학습자 정보와 어긋나는 사실을 절대 지어내지 마라. 학습자가 하지 않는 활동(실제로 하는 활동 목록에 없는 것)을 한다고 쓰지 마라. 정보가 없는 디테일은 평범하고 그럴듯하게 채운다. [대괄호]로 비어 있는 값은 그대로 [대괄호]로 남긴다.
 - 한국어로 적힌 정보는 자연스러운 영어로 옮겨 쓴다.
+- 사람 이름은 학습자 정보에 적힌 영문 표기를 그대로 쓴다. 성별을 알 수 없는 사람에게 he/she를 붙이지 말고 이름이나 my friend 같은 말로 부른다.
 문항:
 ${keys.map((k) => k + ": " + SCRIPT_Q[k]).join("\n")}
 JSON 하나로만 답하라. 키는 위 문항 이름 그대로: {${keys.map((k) => '"' + k + '":""').join(",")}}
@@ -122,7 +155,7 @@ ${str(d.summary, 2000)}
 ${raw}`;
 }
 
-const TASKS = { answer: promptAnswer, mock: promptMock, scripts: promptScripts };
+const TASKS = { answer: promptAnswer, mock: promptMock, scripts: promptScripts, translate: promptTranslate };
 
 /* ---------- shared helpers ---------- */
 const SYSTEM = "You are a precise English speaking coach for Korean learners. Reply with a single valid JSON object only, no markdown, no extra text.";
