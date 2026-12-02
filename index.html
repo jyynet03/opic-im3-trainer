@@ -381,6 +381,7 @@ ava:`Oh, you live in an apartment, too? That's cool. I have some questions about
 /* Background survey items, Parts 4–7, worded as on the OPIc survey screen (2026 test-taker sources).
    Only what the learner checks is used anywhere (scripts, survey, plan, mock).
    topic = question bank; items without a dedicated bank get a generated one ("g_" + id). */
+const you=en=>String(en).replace(/\bmy\b/g,"your");
 const ACTS=[
  {id:"movie",sec:"여가",ko:"영화보기",topic:"movie",en:"watching movies",ing:"at a movie theater"},
  {id:"club",sec:"여가",ko:"클럽/나이트클럽 가기",en:"going to clubs",ing:"at a club"},
@@ -465,14 +466,14 @@ ACTS.forEach(a=>{
     ["desc","You indicated in the survey that you don't exercise. Why don't you exercise, and what do you do to stay healthy instead?"],
     ["routine","What do you usually do in your free time instead of exercising?"],
     ["past","Have you ever tried to start exercising? Tell me what happened."]]:[
-    ["desc","You indicated in the survey that you enjoy "+a.en+". Tell me about it. When did you start, and why do you like it?"],
-    ["routine","Tell me about your routine for "+a.en+". When, where, and with whom do you usually do it?"],
-    ["past","Tell me about a memorable experience you had while "+a.en+". What happened, and why was it memorable?"]];
+    ["desc","You indicated in the survey that you enjoy "+you(a.en)+". Tell me about it. When did you start, and why do you like it?"],
+    ["routine","Tell me about your routine for "+you(a.en)+". When, where, and with whom do you usually do it?"],
+    ["past","Tell me about a memorable experience you had while "+you(a.en)+". What happened, and why was it memorable?"]];
   TOPICS.push({id,cat:"gen",ko:a.ko,qs});
 });
 
 
-const P_DEF={name:"",age:"",status:"graduating",major:"",job:"",live:"friend",mate:"",mateG:"",exPlace:"gym",area:"",htype:"apartment",rooms:"two",fav:"room",since:"",pers:"outgoing",acts:[],park:"",parkFreq:"two or three times a week",parkWith:"friends",movie:"",movieAbout:"",movieWhen:"last year",movieWith:"my friend",movieWhy:"touching",trip:"",tripWhen:"Last summer",tripWith:"my two best friends",tripDays:"three days",tripEvent:"rain",epAct:"",epWhen:"last year",epWith:"friends",epEvent:"rain",extra:""};
+const P_DEF={name:"",age:"",status:"graduating",major:"",job:"",live:"friend",mate:"",mateG:"",exPlace:"gym",area:"",htype:"apartment",rooms:"two",fav:"room",since:"",pers:"outgoing",acts:[],park:"",parkFreq:"two or three times a week",parkWith:"friends",movie:"",movieAbout:"",movieWhen:"last year",movieWith:"my friend",movieWhy:"touching",trip:"",tripWhen:"Last summer",tripWith:"my two best friends",tripDays:"three days",tripEvent:"rain",epAct:"",epWhen:"last year",epWith:"friends",epEvent:"custom",epCustom:"",extra:""};
 const OPT={
  status:[["graduating","대학생, 내년 졸업 예정"],["enrolled","대학생 (재학 중)"],["leave","휴학 중"],["graduated","졸업함 (취업 준비 등)"],["working","직장인"]],
  exPlace:[["gym","헬스장에서"],["home","집에서 (홈트)"]],
@@ -487,7 +488,7 @@ const OPT={
  epWith:[["friends","친구들과"],["mate","같이 사는 사람과"],["family","가족과"],["alone","혼자"]],
  movieWhy:[["touching","줄거리가 감동적이라서 울었다"],["visual","음악·영상이 멋있었다"],["funny","너무 웃겼다"],["acting","배우 연기가 대단했다"]],
  tripEvent:[["rain","비가 하루 종일 와서 계획이 틀어졌다"],["lost","휴대폰이 꺼져서 길을 잃었다"],["wallet","지갑을 잃어버렸다"],["closed","가려던 식당이 문을 닫았다"],["missed","늦잠 자서 버스를 놓쳤다"]],
- epEvent:[["rain","갑자기 비가 쏟아졌다"],["lost","휴대폰을 잃어버렸다"],["friend","오랜만에 옛 친구를 우연히 만났다"],["closed","가려던 곳이 문을 닫았다"],["hurt","넘어져서 살짝 다쳤다"]]
+ epEvent:[["custom","직접 쓰기 (실제로 있었던 일을 한국어로)"],["rain","갑자기 비가 쏟아졌다"],["lost","휴대폰을 잃어버렸다"],["friend","오랜만에 옛 친구를 우연히 만났다"],["closed","가려던 곳이 문을 닫았다"],["hurt","넘어져서 살짝 다쳤다"]]
 };
 const HT={apartment:"an apartment",officetel:"a studio apartment",villa:"a small low-rise apartment",house:"a house"};
 const FAV={room:["my room","it's the only place where I can totally relax"],living:["the living room","it's bright, and there's a big, comfortable sofa"],kitchen:["the kitchen","I love making simple food there"],balcony:["the balcony","the view is really nice, especially at night"]};
@@ -548,7 +549,7 @@ const SCRIPT_Q={
  ava:"Ava가 \"I live in an apartment, too. Ask me three or four questions about my home.\"이라고 함. Ava에게 질문 3~4개."
 };
 
-ACTS.forEach(a=>{ if(!a.topic&&a.id!=="noex") SCRIPT_Q["r_g_"+a.id]="Tell me about your routine for "+a.en+". (루틴, 학습자가 [대괄호]를 채우지 않았으면 그대로 둔다)"; });
+ACTS.forEach(a=>{ if(!a.topic&&a.id!=="noex") SCRIPT_Q["r_g_"+a.id]="Tell me about your routine for "+you(a.en)+". (루틴, 학습자가 [대괄호]를 채우지 않았으면 그대로 둔다)"; });
 /* topics the learner does NOT do: say so honestly in English, then bridge to what they do */
 const NEG={
  movie:["I don't really go to the movies that often","watching movies at a theater"],
@@ -629,7 +630,10 @@ function myScripts(p){
     const ev=EVENTS[p.tripEvent]||EVENTS.rain;
     list.push(["travel","기억에 남는 여행","travel",2,`Oh, I have a really memorable trip. ${cap1(p.tripWhen)}, I went to ${p.trip} with ${p.tripWith}. We stayed there for ${p.tripDays}. On the first day, everything was perfect. We walked around, took a lot of pictures, and had amazing food. But on the second day, something unexpected happened. ${ev[0]} At first, we were really ${ev[1]}. But then, ${ev[2]} Honestly, it turned out to be so much fun. Looking back, that day is my favorite memory of the trip. Since then, I've learned that plans don't always have to be perfect.`]);
   }
-  if(p.epAct){
+  if(p.epAct&&p.epEvent==="custom"){
+    const a=actById(p.epAct);
+    list.push(["episode","기억에 남는 경험 ("+a.ko+")",actTopic(a),2,`Oh, that reminds me of something that happened ${p.epWhen}. I was ${a.ing} ${withPhrase(p,p.epWith)}. At first, everything was fine. But then, [what happened]. I was so [how you felt]. So I [what you did], and [how it ended]. Looking back, [what you think about it now]. Since then, I always [what changed]. So that's one of my most memorable experiences.`]);
+  } else if(p.epAct){
     const a=actById(p.epAct), e=EP_EVENTS[p.epEvent]||EP_EVENTS.rain, solo=p.epWith==="alone";
     const we=s=>solo?s.replace(/\bwe\b/g,"I").replace(/\bWe\b/g,"I"):s;
     list.push(["episode","기억에 남는 경험 ("+a.ko+")",actTopic(a),2,we(`Oh, that reminds me of something that happened ${p.epWhen}. I was ${a.ing} ${withPhrase(p,p.epWith)}. At first, everything was fine. But suddenly, ${e[0]}. I was so ${e[1]}. I didn't know what to do. So ${e[2]}, and luckily, ${e[3]}. Looking back, it's a funny memory now. Since then, I always ${e[4]}. So that's one of my most memorable experiences.`)]);
@@ -688,7 +692,7 @@ function profileSummary(){
   if(p.acts.includes("park")) s+=`, 자주 가는 공원 ${p.park}`;
   if(p.acts.includes("movie")) s+=`, 기억에 남는 영화 ${p.movie}`;
   if(p.acts.includes("domestic")||p.acts.includes("abroad")) s+=`, 기억에 남는 여행 ${p.trip}(${p.tripWhen}, ${p.tripWith})`;
-  if(p.epAct) s+=`, 기억에 남는 일: ${actById(p.epAct).ko} 중 ${lab("epEvent",p.epEvent)} (${p.epWhen}, ${lab("epWith",p.epWith)})`;
+  if(p.epAct) s+=`, 기억에 남는 일: ${actById(p.epAct).ko} 중 ${p.epEvent==="custom"?(p.epCustom?"직접 쓴 이야기: "+p.epCustom:"(아직 안 씀: [대괄호]로 남길 것)"):lab("epEvent",p.epEvent)} (${p.epWhen}, ${lab("epWith",p.epWith)})`;
   if(p.extra) s+=`, 추가 이야기: ${p.extra}`;
   return s;
 }
@@ -907,9 +911,10 @@ function renderToday(){
 }
 
 /* ================= KOREAN → ENGLISH SCRIPT ================= */
-function koBox(question,apply,applyLabel){
+function koBox(question,apply,applyLabel,initial){
   if(!CAP.sample) return h("p",{class:"small muted"},"한국어 → 영어 대본 바꾸기는 AI가 연결된 화면에서 쓸 수 있습니다.");
   const ta=h("textarea",{style:"min-height:120px;font-family:var(--f-body)","aria-label":"한국어로 쓴 답",placeholder:"예: 솔직히 공원은 잘 안 가. 싫은 건 아닌데 주말엔 보통 집에서 홈트하거나 드라마 봐. 룸메이트는 한강 자주 가는데 나도 같이 가 보고 싶긴 해."});
+  if(initial) ta.value=initial;
   const out=h("div",{class:"stack"});
   const btn=h("button",{class:"primary small",onclick:async()=>{
     const ko=ta.value.trim(); if(!ko){toast("한국어로 먼저 적어 주세요.");return;}
@@ -995,7 +1000,10 @@ function renderMe(){
       box("box-trip","기억에 남는 여행",fld("여행지 (영어)","trip","Jeju Island / Osaka"),fld("언제 (영어)","tripWhen","Last summer / Two years ago"),fld("누구와 (영어)","tripWith","my two best friends / my family"),fld("며칠 동안 (영어)","tripDays","three days"),sel("그때 생긴 일","tripEvent")),
       box("box-ep","기억에 남는 일 (만능 에피소드)",h("p",{class:"small muted"},"체크한 활동 중 하나를 하다가 생긴 일입니다. 경험 질문 어디에나 돌려 쓸 수 있습니다."),
         h("div",{class:"stack",style:"gap:4px"},lab("어떤 활동 중에","epAct"),epSel),
-        fld("언제 (영어)","epWhen","last year / two months ago"),sel("누구와","epWith"),sel("무슨 일이 있었나요","epEvent"))),
+        fld("언제 (영어)","epWhen","last year / two months ago"),sel("누구와","epWith"),sel("무슨 일이 있었나요","epEvent"),
+        h("div",{class:"stack",style:"gap:4px",id:"wrap-epCustom"},h("label",{for:"pf-epCustom",class:"small",style:"font-weight:700"},"있었던 일 (한국어로 자세히)"),
+          h("textarea",{id:"pf-epCustom",style:"min-height:110px;font-family:var(--f-body)",placeholder:"예: 작년 여름에 강아지 산책시키다가 목줄이 풀려서 강아지가 도망갔다. 30분 동안 동네를 찾아다녔는데 편의점 앞에서 사장님이 데리고 계셨다. 그 뒤로 산책 전에 목줄을 꼭 확인한다."},p.epCustom||""),
+          h("span",{class:"small muted"},"아래 '기억에 남는 경험' 대본 카드에서 '직접 고치기 → 한국어로 쓰고 영어로 바꾸기'를 누르면 이 내용이 들어가 있습니다. 'AI로 내 대본 다시 쓰기'를 눌러도 이 내용으로 씁니다.")))),
     h("div",{class:"card stack"},h("h3",null,"더 넣고 싶은 내 이야기 (한국어 가능)"),
       h("textarea",{id:"pf-extra",style:"min-height:100px;font-family:var(--f-body)",placeholder:"예: 룸메이트 지우랑은 고등학교 때부터 친구. 주말엔 같이 시장 가서 장 봄. 작년 여름 콘서트에서 비 맞으면서 뛰어논 게 제일 기억에 남음."},p.extra||""),
       h("p",{class:"small muted"},CAP.sample?"'AI로 내 대본 다시 쓰기'를 누르면 이 내용까지 반영해 대본을 새로 씁니다."+(CAP.proxy?" "+AI_NOTE:""):"이 칸은 AI로 대본을 쓸 때 반영됩니다. AI 기능이 아직 연결되지 않았습니다.")),
@@ -1019,6 +1027,7 @@ function renderMe(){
     const checked=ACTS.filter(a=>on(a.id));
     const vis=(id,show)=>{const el=document.getElementById(id); if(el) el.hidden=!show;};
     vis("wrap-exPlace",on("gym"));
+    vis("wrap-epCustom",document.getElementById("pf-epEvent").value==="custom");
     vis("box-park",on("park")); vis("box-movie",on("movie")); vis("box-trip",on("domestic")||on("abroad")); vis("box-ep",checked.length>0);
     const st=document.getElementById("pf-status").value, lv=document.getElementById("pf-live").value;
     vis("wrap-major",st!=="working"); vis("wrap-job",st==="working"); vis("wrap-mate",lv==="friend"||lv==="family"); vis("wrap-mateG",lv==="friend");
@@ -1043,7 +1052,7 @@ function renderMe(){
     const body=h("p",{class:"model"},txt);
     const ed=h("textarea",{id:"ed-"+key,style:"min-height:200px","aria-label":title+" 고치기"}); ed.value=txt;
     const edWrap=h("div",{class:"stack",hidden:true},ed,
-      h("details",null,h("summary",{class:"small",style:"cursor:pointer;font-weight:700"},"한국어로 쓰고 영어로 바꾸기"),h("div",{style:"margin-top:8px"},koBox(SCRIPT_Q[key]||title,en=>{ed.value=en;ed.focus();toast("영어 대본을 편집 칸에 넣었어요. 확인하고 '저장'을 누르세요.");},"편집 칸에 넣기"))),
+      h("details",null,h("summary",{class:"small",style:"cursor:pointer;font-weight:700"},"한국어로 쓰고 영어로 바꾸기"),h("div",{style:"margin-top:8px"},koBox(SCRIPT_Q[key]||title,en=>{ed.value=en;ed.focus();toast("영어 대본을 편집 칸에 넣었어요. 확인하고 '저장'을 누르세요.");},"편집 칸에 넣기",key==="episode"&&p.epEvent==="custom"&&p.epCustom?("언제: "+(p.epWhen||"")+" / 활동: "+(actById(p.epAct)||{ko:""}).ko+"\n"+p.epCustom):""))),
       h("div",{class:"row"},
       h("button",{class:"primary small",onclick:()=>{ S.myScripts=Object.assign({},S.myScripts||{},{[key]:ed.value.trim()}); save(); renderMe(); renderPractice(); toast("고친 대본을 저장했어요."); }},"저장"),
       h("button",{class:"small",onclick:()=>{edWrap.hidden=true;body.hidden=false;}},"취소")));
