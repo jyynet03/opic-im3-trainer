@@ -473,7 +473,7 @@ ACTS.forEach(a=>{
 });
 
 
-const P_DEF={name:"",age:"",status:"graduating",major:"",job:"",live:"friend",mate:"",mateG:"",exPlace:"gym",area:"",htype:"apartment",rooms:"two",fav:"room",since:"",pers:"outgoing",acts:[],park:"",parkFreq:"two or three times a week",parkWith:"friends",movie:"",movieAbout:"",movieWhen:"last year",movieWith:"my friend",movieWhy:"touching",trip:"",tripWhen:"Last summer",tripWith:"my two best friends",tripDays:"three days",tripEvent:"rain",epAct:"",epWhen:"last year",epWith:"friends",epEvent:"custom",epCustom:"",extra:""};
+const P_DEF={name:"",age:"",status:"graduating",major:"",job:"",live:"friend",mate:"",mateG:"",exPlace:"gym",area:"",htype:"apartment",rooms:"two",fav:"custom",favCustom:"",homeCustom:"",since:"",pers:"custom",persCustom:"",acts:[],park:"",parkCustom:"",parkFreq:"",parkWith:"",movie:"",movieAbout:"",movieWhen:"",movieWith:"",movieWhy:"custom",movieCustom:"",trip:"",tripWhen:"",tripWith:"",tripDays:"",tripEvent:"custom",tripCustom:"",epAct:"",epWhen:"",epWith:"",epEvent:"custom",epCustom:"",extra:""};
 const OPT={
  status:[["graduating","대학생, 내년 졸업 예정"],["enrolled","대학생 (재학 중)"],["leave","휴학 중"],["graduated","졸업함 (취업 준비 등)"],["working","직장인"]],
  exPlace:[["gym","헬스장에서"],["home","집에서 (홈트)"]],
@@ -481,17 +481,17 @@ const OPT={
  live:[["friend","친구·룸메이트와 함께"],["alone","혼자"],["family","가족과 함께"],["dorm","기숙사"]],
  htype:[["apartment","아파트"],["officetel","오피스텔·원룸"],["villa","빌라"],["house","주택"]],
  rooms:[["one","방 1개"],["two","방 2개"],["three","방 3개"],["four","방 4개"]],
- fav:[["room","내 방"],["living","거실"],["kitchen","주방"],["balcony","베란다"]],
- pers:[["outgoing","외향적"],["calm","차분함"],["active","활동적"],["easygoing","느긋함"]],
- parkFreq:[["almost every day","거의 매일"],["two or three times a week","일주일에 2~3번"],["once a week","일주일에 1번"],["a few times a month","한 달에 몇 번"]],
- parkWith:[["friends","친구들과"],["mate","같이 사는 사람과"],["family","가족과"],["alone","혼자"]],
- epWith:[["friends","친구들과"],["mate","같이 사는 사람과"],["family","가족과"],["alone","혼자"]],
- movieWhy:[["touching","줄거리가 감동적이라서 울었다"],["visual","음악·영상이 멋있었다"],["funny","너무 웃겼다"],["acting","배우 연기가 대단했다"]],
- tripEvent:[["rain","비가 하루 종일 와서 계획이 틀어졌다"],["lost","휴대폰이 꺼져서 길을 잃었다"],["wallet","지갑을 잃어버렸다"],["closed","가려던 식당이 문을 닫았다"],["missed","늦잠 자서 버스를 놓쳤다"]],
+ fav:[["custom","직접 쓰기"],["room","내 방"],["living","거실"],["kitchen","주방"],["balcony","베란다"]],
+ pers:[["custom","직접 쓰기"],["outgoing","외향적"],["calm","차분함"],["active","활동적"],["easygoing","느긋함"]],
+ parkFreq:[["","선택 안 함"],["almost every day","거의 매일"],["two or three times a week","일주일에 2~3번"],["once a week","일주일에 1번"],["a few times a month","한 달에 몇 번"]],
+ parkWith:[["","선택 안 함"],["friends","친구들과"],["mate","같이 사는 사람과"],["family","가족과"],["alone","혼자"]],
+ epWith:[["","선택 안 함"],["friends","친구들과"],["mate","같이 사는 사람과"],["family","가족과"],["alone","혼자"]],
+ movieWhy:[["custom","직접 쓰기 (실제로 기억에 남는 이유를 한국어로)"],["touching","줄거리가 감동적이라서 울었다"],["visual","음악·영상이 멋있었다"],["funny","너무 웃겼다"],["acting","배우 연기가 대단했다"]],
+ tripEvent:[["custom","직접 쓰기 (실제로 있었던 일을 한국어로)"],["rain","비가 하루 종일 와서 계획이 틀어졌다"],["lost","휴대폰이 꺼져서 길을 잃었다"],["wallet","지갑을 잃어버렸다"],["closed","가려던 식당이 문을 닫았다"],["missed","늦잠 자서 버스를 놓쳤다"]],
  epEvent:[["custom","직접 쓰기 (실제로 있었던 일을 한국어로)"],["rain","갑자기 비가 쏟아졌다"],["lost","휴대폰을 잃어버렸다"],["friend","오랜만에 옛 친구를 우연히 만났다"],["closed","가려던 곳이 문을 닫았다"],["hurt","넘어져서 살짝 다쳤다"]]
 };
 const HT={apartment:"an apartment",officetel:"a studio apartment",villa:"a small low-rise apartment",house:"a house"};
-const FAV={room:["my room","it's the only place where I can totally relax"],living:["the living room","it's bright, and there's a big, comfortable sofa"],kitchen:["the kitchen","I love making simple food there"],balcony:["the balcony","the view is really nice, especially at night"]};
+const FAV={room:["my room","I can totally relax there"],living:["the living room","it's the most comfortable place in my home"],kitchen:["the kitchen","I like spending time there"],balcony:["the balcony","I like the view from there"]};
 const PERS={outgoing:["outgoing","I like meeting new people and hanging out with my friends"],calm:["calm","I enjoy spending quiet time at home"],active:["active","I always try to stay busy and try new things"],easygoing:["easygoing","I don't really get stressed out easily"]};
 const MOVIE_WHY={touching:"The story was really touching, and I cried a lot at the end. Seriously, I couldn't stop crying, haha.",visual:"The music was amazing, and every scene was so beautiful. I felt like I was really inside the movie.",funny:"It was so funny that the whole theater was laughing. My stomach actually hurt from laughing so much.",acting:"The main actor's acting was incredible. I couldn't take my eyes off the screen."};
 const EVENTS={
@@ -573,7 +573,7 @@ function noScript(topic,p){
   p=p||prof(); const n=NEG[topic]; if(!n) return "";
   const mine=p.acts.map(id=>actById(id).en).filter((v,i,a)=>a.indexOf(v)===i&&v!==n[1]);
   const inst=mine.length>=2?mine[0]+" and "+mine[1]:mine.length?mine[0]:"just relaxing at home";
-  return `Hmm, to be honest, ${n[0]}. It's not that I don't like it. I'm just usually busy with other things. Instead, when I have some free time, I usually enjoy ${inst}. That's more my style. But actually, some of my friends really love ${n[1]}, and they always tell me how fun it is. Sometimes they ask me to join them, and I think I should say yes more often. Maybe I'll give it a try someday. Anyway, that's pretty much all I can say about ${n[1]}.`;
+  return `Hmm, to be honest, ${n[0]}. It's not that I don't like it. I'm just usually busy with other things. Instead, when I have some free time, I usually enjoy ${inst}. That's more my style. I know a lot of people really love ${n[1]}, though. Maybe I'll give it a try someday. Anyway, that's pretty much all I can say about ${n[1]}.`;
 }
 function hasProfile(){return !!(S.profile&&S.profile.saved);}
 function myActs(){ const a=hasProfile()&&Array.isArray(S.profile.acts)?S.profile.acts:DEFAULT_ACTS; return ACTS.filter(x=>a.includes(x.id)).map(x=>x.id); }
@@ -583,80 +583,98 @@ function prof(){
   const p=Object.assign({},P_DEF,S.profile||{});
   /* blank fields: the example person's values before a profile exists; afterwards visible [brackets], never a made-up fact */
   const d=hasProfile()
-    ?{name:"[name]",age:"[age]",major:"[major]",mate:p.live==="family"?"my family":"[roommate's name]",area:"[area]",since:"[how long]",park:"[park name]",movie:"[movie title]",trip:"[place]"}
-    :{name:"Minji",age:"twenty-three",major:"business",mate:p.live==="family"?"my parents":"Jiwoo",area:"Seoul",since:"two years",park:"Han River Park",movie:"Interstellar",trip:"Jeju Island"};
+    ?{name:"[name]",age:"[age]",major:"[major]",mate:p.live==="family"?"my family":"[roommate's name]",area:"[area]",since:"[how long]",park:"[park name]",movie:"[movie title]",trip:"[place]",movieWhen:"[when]",movieWith:"[who]",tripWhen:"[when]",tripWith:"[who]",tripDays:"[how many days]",epWhen:"[when]",parkFreq:"[how often]"}
+    :{name:"Minji",age:"twenty-three",major:"business",mate:p.live==="family"?"my parents":"Jiwoo",area:"Seoul",since:"two years",park:"Han River Park",movie:"Interstellar",trip:"Jeju Island",movieWhen:"last year",movieWith:"my friend",tripWhen:"last summer",tripWith:"my two best friends",tripDays:"three days",epWhen:"last year",parkFreq:"two or three times a week"};
   for(const k in d) if(!String(p[k]||"").trim()) p[k]=d[k];
   if(!Array.isArray(p.acts)||!hasProfile()) p.acts=myActs();
   if(!p.epAct||!p.acts.includes(p.epAct)||!actById(p.epAct).ing) p.epAct=(p.acts.find(id=>actById(id).ing)||"");
   return p;
 }
 function cap1(s){s=String(s||"");return s.charAt(0).toUpperCase()+s.slice(1);}
-function withPhrase(p,w){ return {friends:"with my friends",mate:p.live==="friend"?"with "+p.mate:p.live==="family"?"with my family":"with my roommate",family:"with my family",alone:"by myself"}[w]||"with my friends"; }
-/* every script the learner should have, in display order: [key, title, topicId, questionIndex, text] */
+function withPhrase(p,w){ return {friends:"with my friends",mate:p.live==="friend"?"with "+p.mate:p.live==="family"?"with my family":"with my roommate",family:"with my family",alone:"by myself"}[w]||"[with whom]"; }
+/* every script the learner should have, in display order:
+   [key, title, topicId, questionIndex, text, kind, koSeed]
+   kind: "mine" = built only from what the learner entered, "blank" = has [brackets] to fill,
+         "example" = example content the learner should replace with their own story.
+   koSeed: the learner's own Korean notes for that script (pre-filled into "한국어로 쓰고 영어로 바꾸기"). */
 function myScripts(p){
   p=p||prof();
   const ht=HT[p.htype]||"an apartment";
+  const kind=t=>/\[[^\]]+\]/.test(t)?"blank":"mine";
   const status={
-    graduating:`I'm a university student, and I'm majoring in ${p.major}. Actually, I'm in my last year, so I'm going to graduate next year. To be honest, I'm a little worried about finding a job, but I'm also excited.`,
-    enrolled:`I'm a university student, and I'm majoring in ${p.major}. School keeps me pretty busy these days.`,
+    graduating:`I'm a university student, and I'm majoring in ${p.major}. I'm in my last year, so I'm going to graduate next year.`,
+    enrolled:`I'm a university student, and I'm majoring in ${p.major}.`,
     leave:`I'm a university student majoring in ${p.major}, but I'm taking a semester off right now.`,
     graduated:`I'm not a student anymore. I graduated from university, where I majored in ${p.major}.`,
-    working:`I'm working ${p.job?"as "+p.job:"at a company"} these days. It keeps me pretty busy, but I'm learning a lot.`}[p.status]||"";
+    working:`I'm working ${p.job?"as "+p.job:"[what you do]"} these days.`}[p.status]||"";
   const live={
-    friend:`I live with my friend ${p.mate} in ${ht} in ${p.area}. We've been friends for a long time, so living together is really fun.`,
+    friend:`I live with my friend ${p.mate} in ${ht} in ${p.area}.`,
     alone:`I live alone in ${ht} in ${p.area}.`,
     family:`I live with ${p.mate} in ${ht} in ${p.area}.`,
     dorm:`I live in a dormitory at my school in ${p.area}.`}[p.live];
-  const pers=PERS[p.pers]||PERS.outgoing;
   const hob=p.acts.map(id=>actById(id).en).filter((v,i,a)=>v&&a.indexOf(v)===i);
   const hobLine=hob.length>=2?`in my free time, I really enjoy ${hob[0]} and ${hob[1]}.`:hob.length===1?`in my free time, I really enjoy ${hob[0]}.`:`in my free time, I just like to relax at home.`;
-  const intro=`Hi Ava, my name is ${p.name}, and I'm ${p.age} years old. ${status} ${live} These days, I'm pretty busy, but ${hobLine} I think I'm kind of an ${pers[0]} person, so ${pers[1]}. Anyway, I'm a little nervous today, but I'll do my best. That's a little about me. Thank you.`.replace("kind of an c","kind of a c");
-  const fav=FAV[p.fav]||FAV.room;
+  const persLine=p.pers==="custom"?`I think I'm [what kind of person you are].`:(()=>{const x=PERS[p.pers]||PERS.outgoing;return `I think I'm kind of ${/^[aeiou]/.test(x[0])?"an":"a"} ${x[0]} person, so ${x[1]}.`;})();
+  const intro=`Hi Ava, my name is ${p.name}, and I'm ${p.age} years old. ${status} ${live} These days, I'm pretty busy, but ${hobLine} ${persLine} Anyway, I'm a little nervous today, but I'll do my best. That's a little about me. Thank you.`;
+  const favPart=p.fav==="custom"?"[your favorite spot], because [why]":(()=>{const f=FAV[p.fav]||FAV.room;return f[0]+", because "+f[1];})();
   let home;
   if(p.live==="dorm"){
-    home=`Oh, my place? Sure. I live in a dormitory at my school in ${p.area}. My room is not that big, but it's really cozy. When you open the door, you can see two beds, two desks, and a big window. I share the room with a roommate, and we get along really well. There's also a shared kitchen and a laundry room on each floor. My favorite place is my desk by the window, because I can see the whole campus from there. Also, the location is perfect. My classes are only five minutes away, so I can sleep a little longer in the morning, haha. I've lived here for about ${p.since}, and I'm really happy with it. So yeah, that's my place. I really like it.`;
+    home=`Oh, my place? Sure. I live in a dormitory at my school in ${p.area}. My room is [small / big], and I share it with [a roommate / no one]. In my room, there's [what's in your room]. My favorite place is ${favPart}. I've lived here for about ${p.since}. So yeah, that's my place.`;
   } else {
     const open={friend:`I live in ${ht} in ${p.area} with my friend ${p.mate}.`,alone:`I live alone in ${ht} in ${p.area}.`,family:`I live in ${ht} in ${p.area} with ${p.mate}.`}[p.live];
-    const share={friend:`Since we live together, we share the living room and the kitchen, and we each have our own room. Sometimes we cook dinner together and watch Netflix on the sofa.`,alone:`In the living room, there's a sofa, a small TV, and some plants by the window.`,family:`On weekends, my family usually sits together in the living room and watches TV.`}[p.live];
-    home=`Oh, my place? Sure. ${open} It's not that big, but it's really cozy. There ${p.rooms==="one"?"is one room":"are "+p.rooms+" rooms"}, a living room, a kitchen, and a bathroom. When you open the front door, you can see the living room first. ${share} My favorite place is ${fav[0]}, because ${fav[1]}. Also, I like my neighborhood. There are some nice places to eat nearby, and it's easy to get around. ${p.live==="friend"?"We moved in together about "+p.since+" ago":"I've lived here for about "+p.since}, and I'm really happy with it. So yeah, that's my place. I really love it.`;
+    const share=p.live==="friend"?" We share the living room and the kitchen.":p.live==="family"?" We usually spend time together in the living room.":"";
+    home=`Oh, my place? Sure. ${open} It's [small / big], and it feels [cozy / bright / quiet]. There ${p.rooms==="one"?"is one room":"are "+p.rooms+" rooms"}, a living room, a kitchen, and a bathroom. When you open the front door, you can see the living room first. In the living room, there's [what's in your living room].${share} My favorite place is ${favPart}. ${p.live==="friend"?"We moved in together about "+p.since+" ago":"I've lived here for about "+p.since}, and I'm really happy with it. So yeah, that's my place.`;
   }
-  const list=[["intro","자기소개","intro",0,intro],["home","집 묘사","home",0,home]];
-  if(p.acts.includes("movie")) list.push(["movie","기억에 남는 영화","movie",2,`Hmm, the most memorable movie... Let me think. I think it's probably ${p.movie}. I watched it ${p.movieWhen} with ${p.movieWith}. ${p.movieAbout?"It's about "+p.movieAbout.replace(/\.$/,"")+". ":""}Actually, I didn't expect much at first. But as soon as the movie started, I was totally into it. ${MOVIE_WHY[p.movieWhy]||MOVIE_WHY.touching} After the movie, we talked about it for a long time. Since then, I've watched it a few more times. Looking back, it was one of the best movie experiences I've ever had. So yeah, that's my most memorable movie.`]);
+  const list=[["intro","자기소개","intro",0,intro,kind(intro),[p.persCustom,p.extra].filter(Boolean).join("\n")],["home","집 묘사","home",0,home,kind(home),p.homeCustom||""]];
+  if(p.acts.includes("movie")){
+    const why=p.movieWhy==="custom"?"[why it was so memorable]":(MOVIE_WHY[p.movieWhy]||MOVIE_WHY.touching);
+    const t=`Hmm, the most memorable movie... Let me think. I think it's probably ${p.movie}. I watched it ${p.movieWhen} with ${p.movieWith}. ${p.movieAbout?"It's about "+p.movieAbout.replace(/\.$/,"")+". ":""}${why} After the movie, [what you did or felt afterwards]. Looking back, it was one of the best movie experiences I've ever had. So yeah, that's my most memorable movie.`;
+    list.push(["movie","기억에 남는 영화","movie",2,t,kind(t),p.movieCustom||""]);
+  }
   if(p.acts.includes("park")){
-    const other=p.parkWith==="friends"?"my family":"my friends";
-    list.push(["park","공원 루틴","park",1,`Well, I go to the park pretty often, maybe ${p.parkFreq}. I usually go to ${p.park} because it's close to my place. Most of the time, I go there ${withPhrase(p,p.parkWith)}. First, I put on comfortable clothes and grab my earphones. When I get there, I walk around for about thirty minutes while listening to music. After that, I sit on a bench and just relax for a while. It really helps me clear my mind. On weekends, it's a little different. Sometimes I go there with ${other}, and we have a picnic. So yeah, that's what I usually do at the park. It's kind of my favorite way to relieve stress.`]);
+    const t=`Well, I go to the park ${p.parkFreq}. I usually go to ${p.park}. Most of the time, I go there ${withPhrase(p,p.parkWith)}. When I get there, I usually [what you do there]. After that, I [what you do next]. It really helps me relax. So yeah, that's what I usually do at the park.`;
+    list.push(["park","공원 루틴","park",1,t,kind(t),p.parkCustom||""]);
   }
   if(p.acts.includes("domestic")||p.acts.includes("abroad")){
-    const ev=EVENTS[p.tripEvent]||EVENTS.rain;
-    list.push(["travel","기억에 남는 여행","travel",2,`Oh, I have a really memorable trip. ${cap1(p.tripWhen)}, I went to ${p.trip} with ${p.tripWith}. We stayed there for ${p.tripDays}. On the first day, everything was perfect. We walked around, took a lot of pictures, and had amazing food. But on the second day, something unexpected happened. ${ev[0]} At first, we were really ${ev[1]}. But then, ${ev[2]} Honestly, it turned out to be so much fun. Looking back, that day is my favorite memory of the trip. Since then, I've learned that plans don't always have to be perfect.`]);
+    let t;
+    if(p.tripEvent==="custom"){
+      t=`Oh, I have a really memorable trip. ${cap1(p.tripWhen)}, I went to ${p.trip} with ${p.tripWith}. We stayed there for ${p.tripDays}. On the first day, we [what you did]. But then, [what happened]. At first, I was [how you felt]. So we [what you did about it], and [how it ended]. Looking back, [what you think about it now]. So that's my most memorable trip.`;
+    } else {
+      const ev=EVENTS[p.tripEvent]||EVENTS.rain;
+      t=`Oh, I have a really memorable trip. ${cap1(p.tripWhen)}, I went to ${p.trip} with ${p.tripWith}. We stayed there for ${p.tripDays}. On the first day, we [what you did]. But on the second day, something unexpected happened. ${ev[0]} At first, we were really ${ev[1]}. But then, ${ev[2]} Looking back, that day is my favorite memory of the trip. Since then, I've learned that plans don't always have to be perfect.`;
+    }
+    list.push(["travel","기억에 남는 여행","travel",2,t,kind(t),p.tripCustom||""]);
   }
-  if(p.epAct&&p.epEvent==="custom"){
-    const a=actById(p.epAct);
-    list.push(["episode","기억에 남는 경험 ("+a.ko+")",actTopic(a),2,`Oh, that reminds me of something that happened ${p.epWhen}. I was ${a.ing} ${withPhrase(p,p.epWith)}. At first, everything was fine. But then, [what happened]. I was so [how you felt]. So I [what you did], and [how it ended]. Looking back, [what you think about it now]. Since then, I always [what changed]. So that's one of my most memorable experiences.`]);
-  } else if(p.epAct){
-    const a=actById(p.epAct), e=EP_EVENTS[p.epEvent]||EP_EVENTS.rain, solo=p.epWith==="alone";
-    const we=s=>solo?s.replace(/\bwe\b/g,"I").replace(/\bWe\b/g,"I"):s;
-    list.push(["episode","기억에 남는 경험 ("+a.ko+")",actTopic(a),2,we(`Oh, that reminds me of something that happened ${p.epWhen}. I was ${a.ing} ${withPhrase(p,p.epWith)}. At first, everything was fine. But suddenly, ${e[0]}. I was so ${e[1]}. I didn't know what to do. So ${e[2]}, and luckily, ${e[3]}. Looking back, it's a funny memory now. Since then, I always ${e[4]}. So that's one of my most memorable experiences.`)]);
+  if(p.epAct){
+    const a=actById(p.epAct); let t;
+    if(p.epEvent==="custom"){
+      t=`Oh, that reminds me of something that happened ${p.epWhen}. I was ${a.ing} ${withPhrase(p,p.epWith)}. At first, everything was fine. But then, [what happened]. I was so [how you felt]. So I [what you did], and [how it ended]. Looking back, [what you think about it now]. Since then, I always [what changed]. So that's one of my most memorable experiences.`;
+    } else {
+      const e=EP_EVENTS[p.epEvent]||EP_EVENTS.rain, solo=p.epWith==="alone";
+      const we=s=>solo?s.replace(/\bwe\b/g,"I").replace(/\bWe\b/g,"I"):s;
+      t=we(`Oh, that reminds me of something that happened ${p.epWhen}. I was ${a.ing} ${withPhrase(p,p.epWith)}. At first, everything was fine. But suddenly, ${e[0]}. I was so ${e[1]}. I didn't know what to do. So ${e[2]}, and luckily, ${e[3]}. Looking back, it's a funny memory now. Since then, I always ${e[4]}. So that's one of my most memorable experiences.`);
+    }
+    list.push(["episode","기억에 남는 경험 ("+a.ko+")",actTopic(a),2,t,kind(t),p.epCustom?("언제: "+(p.epWhen||"")+" / 활동: "+a.ko+"\n"+p.epCustom):""]);
   }
   const done=new Set(["movie","park","travel"]);
   for(const t of myTopics()){
     if(!done.has(t)&&!ROUTINES[t]&&t.startsWith("g_")){
       const a=actById(t.slice(2)); if(!a) continue;
       const txt=a.id==="noex"
-        ?`Well, to be honest, I don't really exercise these days. It's not that I don't want to. I'm just so busy, and I always feel tired at the end of the day. Instead, I try to stay healthy in small ways. For example, I take the stairs instead of the elevator, and I try to eat more vegetables. I also walk a lot when I go out. I know I should exercise more, so maybe I'll start something easy someday. So yeah, I'm not a very active person, but I'm trying.`
-        :`Well, I really enjoy ${a.en}. I usually do it [how often], mostly [when]. Most of the time, I do it [where] with [who]. First, I [first step]. Then, I [next step]. After that, I [last step]. The best part is that [why you like it]. It really helps me relax and forget about stress. So yeah, that's what I usually do.`;
-      list.push(["r_"+t,a.ko+(a.id==="noex"?"":" 루틴"),t,1,txt]); continue;
+        ?`Well, to be honest, I don't really exercise these days. It's not that I don't want to. I'm just [why you don't exercise]. Instead, I try to stay healthy in small ways, like [what you do instead]. I know I should exercise more, so maybe I'll start something easy someday. So yeah, I'm not a very active person, but I'm trying.`
+        :`Well, I really enjoy ${a.en}. I usually do it [how often], mostly [when]. Most of the time, I do it [where] with [who]. First, I [first step]. Then, I [next step]. After that, I [last step]. The best part is that [why you like it]. So yeah, that's what I usually do.`;
+      list.push(["r_"+t,a.ko+(a.id==="noex"?"":" 루틴"),t,1,txt,"blank",""]); continue;
     }
     if(done.has(t)||!ROUTINES[t]) continue;
     const [title,topic,txt]=ROUTINES[t];
     const walk=p.acts.includes("jog")&&p.acts.includes("walk")?"go for a walk or a jog":p.acts.includes("jog")?"go jogging":"go for a walk";
-    list.push(["r_"+t,title,topic,1,txt.replace("__WALK__",walk)]);
+    list.push(["r_"+t,title,topic,1,txt.replace("__WALK__",walk),"example",""]);
   }
   const ownT=[]; for(const id of p.acts){ const t=actTopic(actById(id)); if(!ownT.includes(t)) ownT.push(t); }
   ["park","concert","movie","beach","cafe","travel","music","walk","tv","shopping","cook","gym","bike","homefit","stay"].filter(t=>!ownT.includes(t)).slice(0,2)
-    .forEach(t=>{ const tp=TOPICS.find(x=>x.id===t); list.push(["no_"+t,"안 하는 주제 말하기 ("+(tp?tp.ko:t)+")",t,0,noScript(t,p)]); });
-  list.push(["rp_ask","롤플레이 질문하기","rp_movie",0,MODELS.rp_ask],["rp_solve","롤플레이 문제해결","rp_movie",1,MODELS.rp_solve],
-    ["ava","Ava에게 질문","ava",0,`Oh, you live in an apartment? ${p.htype==="apartment"?"Me too! ":""}That's cool. I have some questions about your home. First, where is your apartment? Is it in a big city? How long have you lived there? And how many rooms does it have? What's your favorite room, and why? Lastly, do you live alone or with someone? Okay, thanks, Ava. I'd love to hear about it.`]);
+    .forEach(t=>{ const tp=TOPICS.find(x=>x.id===t); const tx=noScript(t,p); list.push(["no_"+t,"안 하는 주제 말하기 ("+(tp?tp.ko:t)+")",t,0,tx,"mine",""]); });
+  list.push(["rp_ask","롤플레이 질문하기","rp_movie",0,MODELS.rp_ask,"example",""],["rp_solve","롤플레이 문제해결","rp_movie",1,MODELS.rp_solve,"example",""],
+    ["ava","Ava에게 질문","ava",0,`Oh, you live in an apartment? ${p.htype==="apartment"?"Me too! ":""}That's cool. I have some questions about your home. First, where is your apartment? Is it in a big city? How long have you lived there? And how many rooms does it have? What's your favorite room, and why? Lastly, do you live alone or with someone? Okay, thanks, Ava. I'd love to hear about it.`,"mine",""]);
   return list;
 }
 /* {text, mine}: the learner's own edit > AI rewrite > profile template; otherwise the example person's answer */
@@ -693,6 +711,8 @@ function profileSummary(){
   if(p.acts.includes("movie")) s+=`, 기억에 남는 영화 ${p.movie}`;
   if(p.acts.includes("domestic")||p.acts.includes("abroad")) s+=`, 기억에 남는 여행 ${p.trip}(${p.tripWhen}, ${p.tripWith})`;
   if(p.epAct) s+=`, 기억에 남는 일: ${actById(p.epAct).ko} 중 ${p.epEvent==="custom"?(p.epCustom?"직접 쓴 이야기: "+p.epCustom:"(아직 안 씀: [대괄호]로 남길 것)"):lab("epEvent",p.epEvent)} (${p.epWhen}, ${lab("epWith",p.epWith)})`;
+  const notes=[["성격",p.pers==="custom"?p.persCustom:""],["좋아하는 곳",p.fav==="custom"?p.favCustom:""],["집",p.homeCustom],["공원에서 하는 것",p.acts.includes("park")?p.parkCustom:""],["영화가 기억에 남는 이유",p.acts.includes("movie")&&p.movieWhy==="custom"?p.movieCustom:""],["여행에서 있었던 일",(p.acts.includes("domestic")||p.acts.includes("abroad"))&&p.tripEvent==="custom"?p.tripCustom:""]].filter(x=>x[1]);
+  if(notes.length) s+=", "+notes.map(x=>x[0]+": "+x[1]).join(", ");
   if(p.extra) s+=`, 추가 이야기: ${p.extra}`;
   return s;
 }
@@ -744,6 +764,11 @@ function migrateState(){
   const p=S.profile; if(!p||!Array.isArray(p.acts)) return;
   if(p.acts.includes("homefit")){ p.acts=p.acts.filter(x=>x!=="homefit"); if(!p.acts.includes("gym")) p.acts.push("gym"); p.exPlace="home"; }
   p.acts=p.acts.filter(id=>ACTS.some(a=>a.id===id));
+  if(!p.migV||p.migV<2){
+    const OLD={movieWhen:"last year",movieWith:"my friend",tripWhen:"Last summer",tripWith:"my two best friends",tripDays:"three days",epWhen:"last year"};
+    for(const k in OLD) if(p[k]===OLD[k]) p[k]="";
+    p.migV=2;
+  }
 }
 migrateState();
 let dbRef=null, saveTimer=null;
@@ -991,13 +1016,20 @@ function renderMe(){
       h("p",{class:"muted",style:"max-width:68ch"},"내가 실제로 겪은 이야기여야 시험장에서 자연스럽게 나오고, 외우기도 훨씬 쉽습니다. 영어 칸은 영어로 적어 주세요. 이름과 장소는 로마자로 적으면 됩니다(예: Hongdae, Han River Park). 대본은 저장한 뒤 한 문장씩 직접 고칠 수도 있습니다.")),
     actBox,
     h("div",{class:"grid2"},
-      box("box-basic","기본 정보",fld("영어 이름","name","Minji"),fld("나이","age","23"),sel("지금 상태","status"),fld("전공 (영어)","major","business, computer science"),fld("하는 일 (영어, 선택)","job","an office worker / a nurse"),sel("성격","pers")),
+      box("box-basic","기본 정보",fld("영어 이름","name","Minji"),fld("나이","age","23"),sel("지금 상태","status"),fld("전공 (영어)","major","business, computer science"),fld("하는 일 (영어, 선택)","job","an office worker / a nurse"),sel("성격","pers"),
+        h("div",{class:"stack",style:"gap:4px",id:"wrap-persCustom"},h("label",{for:"pf-persCustom",class:"small",style:"font-weight:700"},"내 성격 (한국어로)"),h("textarea",{id:"pf-persCustom",style:"min-height:90px;font-family:var(--f-body)",placeholder:"예: 처음엔 낯을 가리는데 친해지면 말이 많아지는 편. 계획 세우는 걸 좋아함."},p.persCustom||""))),
       box("box-home","사는 곳",sel("누구와 사나요","live"),fld("같이 사는 사람 (영어)","mate","Jiwoo / my parents and my sister","친구와 살면 친구 이름, 가족과 살면 my parents처럼"),sel("같이 사는 사람을 영어로 부를 때","mateG"),fld("지역 (영어)","area","Mapo, Seoul"),
         h("div",{class:"grid2",style:"grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px"},sel("집 형태","htype"),sel("방 개수","rooms")),
-        sel("집에서 제일 좋아하는 곳","fav"),fld("여기 산 지 얼마나 (영어)","since","two years / six months")),
-      box("box-park","공원",fld("자주 가는 공원 (영어)","park","Han River Park"),sel("얼마나 자주","parkFreq"),sel("누구와","parkWith")),
-      box("box-movie","기억에 남는 영화",fld("영화 제목 (영어)","movie","Interstellar"),fld("한 줄 줄거리 (영어, 선택)","movieAbout","a father who goes to space to save his family"),fld("언제 봤나요 (영어)","movieWhen","last year / two years ago"),fld("누구와 (영어)","movieWith","my friend / my sister"),sel("왜 기억에 남나요","movieWhy")),
-      box("box-trip","기억에 남는 여행",fld("여행지 (영어)","trip","Jeju Island / Osaka"),fld("언제 (영어)","tripWhen","Last summer / Two years ago"),fld("누구와 (영어)","tripWith","my two best friends / my family"),fld("며칠 동안 (영어)","tripDays","three days"),sel("그때 생긴 일","tripEvent")),
+        sel("집에서 제일 좋아하는 곳","fav"),
+        h("div",{class:"stack",style:"gap:4px",id:"wrap-favCustom"},h("label",{for:"pf-favCustom",class:"small",style:"font-weight:700"},"좋아하는 곳과 이유 (한국어로)"),h("textarea",{id:"pf-favCustom",style:"min-height:90px;font-family:var(--f-body)",placeholder:"예: 창가 책상. 햇빛이 잘 들어서 거기서 커피 마시면서 공부함."},p.favCustom||"")),
+        fld("여기 산 지 얼마나 (영어)","since","two years / six months"),
+        h("div",{class:"stack",style:"gap:4px",id:"wrap-homeCustom"},h("label",{for:"pf-homeCustom",class:"small",style:"font-weight:700"},"집에 대해 더 (한국어, 선택)"),h("textarea",{id:"pf-homeCustom",style:"min-height:90px;font-family:var(--f-body)",placeholder:"예: 거실에 큰 소파랑 TV가 있음. 동네가 조용하고 지하철역까지 10분."},p.homeCustom||""),h("span",{class:"small muted"},"대본의 [빈칸]을 이 내용으로 채웁니다."))),
+      box("box-park","공원",fld("자주 가는 공원 (영어)","park","Han River Park"),sel("얼마나 자주","parkFreq"),sel("누구와","parkWith"),
+        h("div",{class:"stack",style:"gap:4px",id:"wrap-parkCustom"},h("label",{for:"pf-parkCustom",class:"small",style:"font-weight:700"},"공원에서 주로 하는 것 (한국어로)"),h("textarea",{id:"pf-parkCustom",style:"min-height:90px;font-family:var(--f-body)",placeholder:"예: 강아지 산책시키고 벤치에서 음악 들음. 주말엔 친구랑 자전거."},p.parkCustom||""))),
+      box("box-movie","기억에 남는 영화",fld("영화 제목 (영어)","movie","Interstellar"),fld("한 줄 줄거리 (영어, 선택)","movieAbout","a father who goes to space to save his family"),fld("언제 봤나요 (영어)","movieWhen","last year / two years ago"),fld("누구와 (영어)","movieWith","my friend / my sister"),sel("왜 기억에 남나요","movieWhy"),
+        h("div",{class:"stack",style:"gap:4px",id:"wrap-movieCustom"},h("label",{for:"pf-movieCustom",class:"small",style:"font-weight:700"},"기억에 남는 이유와 그 뒤 이야기 (한국어로)"),h("textarea",{id:"pf-movieCustom",style:"min-height:90px;font-family:var(--f-body)",placeholder:"예: 반전이 충격적이어서 끝나고 친구랑 한 시간 동안 해석 얘기함."},p.movieCustom||""))),
+      box("box-trip","기억에 남는 여행",fld("여행지 (영어)","trip","Jeju Island / Osaka"),fld("언제 (영어)","tripWhen","Last summer / Two years ago"),fld("누구와 (영어)","tripWith","my two best friends / my family"),fld("며칠 동안 (영어)","tripDays","three days"),sel("그때 생긴 일","tripEvent"),
+        h("div",{class:"stack",style:"gap:4px",id:"wrap-tripCustom"},h("label",{for:"pf-tripCustom",class:"small",style:"font-weight:700"},"그때 있었던 일 (한국어로 자세히)"),h("textarea",{id:"pf-tripCustom",style:"min-height:90px;font-family:var(--f-body)",placeholder:"예: 오사카 도착 첫날 숙소 예약이 잘못돼 있었음. 밤 11시에 근처 호텔 찾아다님. 결국 더 좋은 방 구해서 오히려 좋았음."},p.tripCustom||""))),
       box("box-ep","기억에 남는 일 (만능 에피소드)",h("p",{class:"small muted"},"체크한 활동 중 하나를 하다가 생긴 일입니다. 경험 질문 어디에나 돌려 쓸 수 있습니다."),
         h("div",{class:"stack",style:"gap:4px"},lab("어떤 활동 중에","epAct"),epSel),
         fld("언제 (영어)","epWhen","last year / two months ago"),sel("누구와","epWith"),sel("무슨 일이 있었나요","epEvent"),
@@ -1028,6 +1060,9 @@ function renderMe(){
     const vis=(id,show)=>{const el=document.getElementById(id); if(el) el.hidden=!show;};
     vis("wrap-exPlace",on("gym"));
     vis("wrap-epCustom",document.getElementById("pf-epEvent").value==="custom");
+    const val=id=>(document.getElementById("pf-"+id)||{}).value;
+    vis("wrap-persCustom",val("pers")==="custom"); vis("wrap-favCustom",val("fav")==="custom");
+    vis("wrap-movieCustom",val("movieWhy")==="custom"); vis("wrap-tripCustom",val("tripEvent")==="custom");
     vis("box-park",on("park")); vis("box-movie",on("movie")); vis("box-trip",on("domestic")||on("abroad")); vis("box-ep",checked.length>0);
     const st=document.getElementById("pf-status").value, lv=document.getElementById("pf-live").value;
     vis("wrap-major",st!=="working"); vis("wrap-job",st==="working"); vis("wrap-mate",lv==="friend"||lv==="family"); vis("wrap-mateG",lv==="friend");
@@ -1045,21 +1080,23 @@ function renderMe(){
   // scripts
   const rows=myScripts();
   const list=h("div",{class:"stack"});
-  rows.forEach(([key,title,topic,idx,tpl])=>{
+  rows.forEach(([key,title,topic,idx,tpl,kind,seed])=>{
     const own=S.myScripts&&S.myScripts[key], ai=S.aiModels&&S.aiModels[key];
     const txt=hasProfile()?(own||ai||tpl):(MODELS[key]||tpl);
-    const src=!hasProfile()?"예시":own?"직접 고침":ai?"AI":"틀";
+    const blanks=/\[[^\]]+\]/.test(txt);
+    const src=!hasProfile()?"예시 인물":own?"직접 고침":blanks?"빈칸 채우기 필요":ai?"AI가 씀 · 확인 필요":kind==="example"?"예시 내용 · 내 이야기로 바꾸세요":"내 정보로 만듦";
+    const warnChip=src==="빈칸 채우기 필요"||src.startsWith("예시 내용");
     const body=h("p",{class:"model"},txt);
     const ed=h("textarea",{id:"ed-"+key,style:"min-height:200px","aria-label":title+" 고치기"}); ed.value=txt;
     const edWrap=h("div",{class:"stack",hidden:true},ed,
-      h("details",null,h("summary",{class:"small",style:"cursor:pointer;font-weight:700"},"한국어로 쓰고 영어로 바꾸기"),h("div",{style:"margin-top:8px"},koBox(SCRIPT_Q[key]||title,en=>{ed.value=en;ed.focus();toast("영어 대본을 편집 칸에 넣었어요. 확인하고 '저장'을 누르세요.");},"편집 칸에 넣기",key==="episode"&&p.epEvent==="custom"&&p.epCustom?("언제: "+(p.epWhen||"")+" / 활동: "+(actById(p.epAct)||{ko:""}).ko+"\n"+p.epCustom):""))),
+      h("details",null,h("summary",{class:"small",style:"cursor:pointer;font-weight:700"},"한국어로 쓰고 영어로 바꾸기"),h("div",{style:"margin-top:8px"},koBox(SCRIPT_Q[key]||title,en=>{ed.value=en;ed.focus();toast("영어 대본을 편집 칸에 넣었어요. 확인하고 '저장'을 누르세요.");},"편집 칸에 넣기",seed||""))),
       h("div",{class:"row"},
       h("button",{class:"primary small",onclick:()=>{ S.myScripts=Object.assign({},S.myScripts||{},{[key]:ed.value.trim()}); save(); renderMe(); renderPractice(); toast("고친 대본을 저장했어요."); }},"저장"),
       h("button",{class:"small",onclick:()=>{edWrap.hidden=true;body.hidden=false;}},"취소")));
     list.append(h("div",{class:"card stack"},
-      h("div",{class:"row",style:"justify-content:space-between"},h("div",{class:"row"},h("h3",null,title),h("span",{class:"chip"+(src==="직접 고침"?" acc":"")},src)),h("div",{class:"row"},
+      h("div",{class:"row",style:"justify-content:space-between"},h("div",{class:"row"},h("h3",null,title),h("span",{class:"chip"+(src==="직접 고침"?" acc":warnChip?" warn":"")},src)),h("div",{class:"row"},
         h("button",{class:"small",onclick:(e)=>speak(txt.slice(0,1990),e.currentTarget)},"▶ 듣기"),h("button",{class:"ghost small",onclick:stopSpeak},"■"),
-        hasProfile()?h("button",{class:"small",onclick:()=>{body.hidden=true;edWrap.hidden=false;ed.focus();}},"직접 고치기"):null,
+        hasProfile()?h("button",{class:warnChip?"primary small":"small",onclick:()=>{body.hidden=true;edWrap.hidden=false;const d=edWrap.querySelector("details");if(d&&(warnChip||seed))d.open=true;ed.focus();}},warnChip?"내 이야기로 바꾸기":"직접 고치기"):null,
         own?h("button",{class:"ghost small",onclick:()=>{ const m=Object.assign({},S.myScripts); delete m[key]; S.myScripts=m; save(); renderMe(); renderPractice(); }},"고친 것 되돌리기"):null,
         h("button",{class:"small",onclick:()=>{P.topic=topic;P.idx=idx;resetTimer();renderPractice();location.hash="practice";}},"이 질문 연습하기"))),
       body,edWrap));
@@ -1099,7 +1136,7 @@ async function aiScripts(btn){
 조건:
 - IM3~IH 수준, 각 대본 10~14문장. 한국인 학습자가 실제로 말할 법한 쉬운 구어체. well, actually, you know 같은 표현을 조금 섞는다. 어려운 단어는 피한다.
 - 연결어를 다양하게 쓰고, 경험 문제는 과거형을 끝까지 유지한다.
-- 학습자 정보와 어긋나는 사실을 절대 지어내지 마라. 학습자가 하지 않는 활동(실제로 하는 활동 목록에 없는 것)을 한다고 쓰지 마라. 정보가 없는 디테일은 평범하고 그럴듯하게 채운다. [대괄호]로 비어 있는 값은 그대로 [대괄호]로 남긴다.
+- 학습자 정보와 어긋나는 사실을 절대 지어내지 마라. 학습자가 하지 않는 활동(실제로 하는 활동 목록에 없는 것)을 한다고 쓰지 마라. 정보가 없는 디테일은 평범하고 그럴듯하게 채운다. [대괄호] 빈칸은 학습자 정보(한국어 메모 포함)로 채울 수 있으면 채우고, 정보가 없으면 그대로 [대괄호]로 남긴다.
 - 한국어로 적힌 정보는 자연스러운 영어로 옮겨 쓴다.
 - 사람 이름은 학습자 정보에 적힌 영문 표기를 그대로 쓴다. 성별을 알 수 없는 사람에게 he/she를 붙이지 말고 이름이나 my friend 같은 말로 부른다.
 문항:
@@ -1335,7 +1372,7 @@ async function runFeedback(t,q,text,box){
   const prompt=`너는 ACTFL OPIc 채점 기준을 잘 아는, 한국인 학습자 전담 영어 스피킹 코치다.
 아래는 OPIc 문항과 학습자의 답변이다. 답변은 음성 인식 결과라 구두점·철자 오류가 섞여 있을 수 있으니 그건 문제 삼지 마라.
 학습자 목표: 2주 안에 IM3. 문항 유형: ${TYPE[q[0]]}.${hasProfile()?"\n학습자의 실제 정보(업그레이드 답변은 이 사실과 어긋나면 안 된다): "+profileSummary():""} 답변 시간: ${P.secs?P.secs+"초":"측정 안 됨"}.
-채점 관점: (1) 질문에 맞는 과제 수행(묘사/루틴/과거 경험/질문하기/문제해결/비교) (2) 문장을 여러 개 자연스럽게 이어 말하는지(IM), 문단 수준인지(IH) (3) 시제, 특히 과거 경험의 과거형 유지 (4) 연결어·디테일·이유·감정 (5) 분량(1분 30초 이상 권장) (6) 이해 가능성. 사소한 문법보다 소통과 분량을 더 중시하라.
+채점 관점: (1) 질문에 맞는 과제 수행(묘사/루틴/과거 경험/질문하기/문제해결/비교) (2) 문장을 여러 개 자연스럽게 이어 말하는지(IM), 문단 수준인지(IH) (3) 시제, 특히 과거 경험의 과거형 유지 (4) 연결어·디테일·이유·감정 (5) 분량(1분 30초 이상 권장) (6) 이해 가능성. 사소한 문법보다 소통과 분량을 더 중시하라. upgraded 답변에서 학습자가 말하지 않은 사실(사람·장소·사건)을 새로 지어내지 마라. 분량은 이유·감정·연결어로 늘리고, 꼭 필요한 정보가 없으면 [대괄호]로 남긴다.
 JSON 하나로만 답하라. 형식:
 {"level":"IL|IM1|IM2|IM3|IH|AL 중 하나","summary":"한국어 2문장 총평","strengths":["한국어, 최대 3개"],"fixes":[{"original":"학습자가 실제로 한 영어 문장","better":"자연스럽게 고친 영어 문장","why":"한국어 한 줄"}],"add_ideas":["답변에 덧붙이면 좋은 쉬운 영어 문장 2~3개"],"upgraded":"학습자의 내용과 사실을 살려 IM3~IH 수준으로 다시 쓴 영어 답변. 10~14문장, 쉬운 구어체, 외운 티 나지 않게","next_tip":"다음 연습에서 할 한 가지(한국어)"}
 fixes는 최대 4개.
