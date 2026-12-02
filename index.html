@@ -695,6 +695,8 @@ function route(){
   const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"today";
   VIEWS.forEach(x=>{document.getElementById("v-"+x).hidden=(x!==v);});
   document.querySelectorAll("#tabs a").forEach(a=>{ if(a.getAttribute("href")==="#"+v) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+  flushProfile();
+  if(profDirty&&v!=="me"){ profDirty=false; document.getElementById("v-guide").innerHTML=""; renderGuide(); renderPractice(); }
   if(v==="today") renderToday();
   window.scrollTo(0,0);
 }
@@ -775,7 +777,11 @@ function renderToday(){
 }
 
 /* ================= MY STORY VIEW ================= */
-function rerenderAll(){ document.getElementById("v-guide").innerHTML=""; renderGuide(); renderPractice(); renderMe(); if(!document.getElementById("v-today").hidden) renderToday(); }
+function rerenderAll(){ flushProfile(); profDirty=false; document.getElementById("v-guide").innerHTML=""; renderGuide(); renderPractice(); renderMe(); if(!document.getElementById("v-today").hidden) renderToday(); }
+/* store a pending edit before anything redraws the form */
+function flushProfile(){ if(typeof meSaveTimer!=="undefined"&&meSaveTimer){ clearTimeout(meSaveTimer); meSaveTimer=null; autosaveProfile(); } }
+/* redraw the form only when the learner is not typing in it */
+function safeRenderMe(){ flushProfile(); const v=document.getElementById("v-me"); if(v&&!v.hidden&&v.contains(document.activeElement)&&document.activeElement!==document.body) return; renderMe(); }
 function collectProfile(){
   const out={}; for(const k of Object.keys(P_DEF)){ if(k==="acts") continue; const el=document.getElementById("pf-"+k); if(el) out[k]=el.value.trim(); }
   out.acts=ACTS.filter(a=>{const el=document.getElementById("act-"+a.id);return el&&el.checked;}).map(a=>a.id);
@@ -785,7 +791,8 @@ const meArm={reset:false};
 function renderMe(){
   const v=document.getElementById("v-me"); if(!v) return; v.innerHTML="";
   const p=Object.assign({},P_DEF,S.profile||{});
-  const acts0=hasProfile()&&Array.isArray(p.acts)?p.acts:[];
+  const legacy=hasProfile()&&!Array.isArray(S.profile.acts); // saved by an older version: show what is actually in use
+  const acts0=!hasProfile()?[]:legacy?DEFAULT_ACTS:S.profile.acts;
   const lab=(t,k)=>h("label",{for:"pf-"+k,class:"small",style:"font-weight:700"},t);
   const fld=(t,k,ph,hint)=>h("div",{class:"stack",style:"gap:4px",id:"wrap-"+k},lab(t,k),h("input",{type:"text",id:"pf-"+k,value:p[k]||"",placeholder:ph||"",autocomplete:"off"}),hint?h("span",{class:"small muted"},hint):null);
   const sel=(t,k,opts)=>h("div",{class:"stack",style:"gap:4px",id:"wrap-"+k},lab(t,k),h("select",{id:"pf-"+k,onchange:sync},(opts||OPT[k]).map(([val,ko])=>{const o=h("option",{value:val},ko); if(p[k]===val) o.selected=true; return o;})));
@@ -794,6 +801,7 @@ function renderMe(){
   const actBox=h("div",{class:"card stack",id:"actBox"},
     h("h3",null,"내가 실제로 하는 활동"),
     h("p",{class:"small muted"},"조금이라도 해 본 것만 체크하세요. 체크한 활동만 대본, 서베이 추천, 14일 계획, 모의고사에 쓰입니다. 체크하지 않은 활동(예: 공원)은 어디에도 나오지 않습니다."),
+    legacy?h("p",{class:"small",style:"color:var(--warn)"},"예전 버전에서 저장한 정보라 기본 추천 12개가 체크되어 있어요. 하지 않는 활동은 체크를 풀어 주세요. 바꾸는 즉시 저장됩니다."):null,
     ...["여가","취미","운동","휴가"].map(sec=>h("div",{class:"stack",style:"gap:6px"},h("div",{class:"eyebrow"},sec),
       h("div",{class:"row",style:"gap:6px 14px"},ACTS.filter(a=>a.sec===sec).map(a=>h("label",{class:"small",style:"display:inline-flex;gap:6px;align-items:center;cursor:pointer"},
         h("input",{type:"checkbox",id:"act-"+a.id,checked:acts0.includes(a.id),onchange:sync,style:"width:16px;height:16px;accent-color:var(--accent)"}),a.ko))))),
@@ -820,13 +828,14 @@ function renderMe(){
       h("p",{class:"small muted"},CAP.sample?"'AI로 내 대본 다시 쓰기'를 누르면 이 내용까지 반영해 대본을 새로 씁니다."+(CAP.proxy?" "+AI_NOTE:""):"이 칸은 AI로 대본을 쓸 때 반영됩니다. AI 기능이 아직 연결되지 않았습니다.")),
     h("div",{class:"row"},
       h("button",{class:"primary",onclick:()=>{
-        const c=collectProfile(); S.profile=Object.assign({},c,{saved:true}); save();
+        clearTimeout(meSaveTimer); meSaveTimer=null; autosaveProfile(); const c=collectProfile();
         const bad=Object.keys(c).filter(k=>k!=="extra"&&k!=="acts"&&/[ㄱ-ㅎ가-힣]/.test(c[k]));
         rerenderAll(); toast("저장했어요. 대본이 내 이야기로 바뀌었어요.");
         const w=document.querySelector("#v-me .warnline");
         if(w&&bad.length) w.textContent="한글이 들어간 칸이 있어요. 영어 대본 안에 한글이 그대로 들어가니 영어로 바꿔 주세요.";
         else if(w&&c.acts.length<12) w.textContent="체크한 활동이 "+c.acts.length+"개예요. 서베이는 12개 이상 골라야 하니, 시험 공략 탭에서 채울 항목을 확인하세요.";
-      }},"저장하고 대본 만들기"),
+      }},"저장하고 대본 새로 만들기"),
+      h("span",{class:"small muted",id:"meStatus","aria-live":"polite"},S.profileSavedAt?"자동 저장됨 · "+S.profileSavedAt:"입력하면 자동으로 저장됩니다"),
       hasProfile()?h("button",{class:"ghost",onclick:()=>{ if(meArm.reset){ S.profile=null; S.aiModels=null; S.myScripts=null; save(); meArm.reset=false; rerenderAll(); toast("예시 인물 대본으로 되돌렸어요."); } else { meArm.reset=true; toast("한 번 더 누르면 내 정보와 고친 대본을 모두 지웁니다."); setTimeout(()=>meArm.reset=false,3000);} }},"예시 인물로 되돌리기"):null),
     h("div",{class:"small warnline",style:"color:var(--warn)"})
   );
@@ -879,6 +888,20 @@ function renderMe(){
     h("div",{class:"sunk small"},h("b",null,"외울 때 팁. "),"대본 전체를 문장 그대로 외우기보다 ① 이야기 순서(배경→사건→느낌) ② 핵심 표현 3~4개 ③ 첫 문장과 마지막 문장만 외우세요. 중간은 매번 조금씩 다르게 말해야 외운 답변으로 걸리지 않고, 처음 보는 질문에도 이 이야기를 붙여 쓸 수 있습니다."),
     list));
 }
+/* autosave: every edit in the profile form is stored right away, so nothing is lost on reload, tab change or a re-render */
+let meSaveTimer=null, profDirty=false;
+function autosaveProfile(){
+  const c=collectProfile();
+  S.profile=Object.assign({},S.profile||{},c,{saved:true});
+  const d=new Date(); S.profileSavedAt=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+  save(); profDirty=true;
+  const st=document.getElementById("meStatus"); if(st) st.textContent="자동 저장됨 · "+S.profileSavedAt+" (대본에 반영하려면 '저장하고 대본 새로 만들기')";
+}
+(function(){
+  const v=document.getElementById("v-me"); if(!v) return;
+  const onEdit=e=>{ const id=(e.target&&e.target.id)||""; if(!/^(pf-|act-)/.test(id)) return; clearTimeout(meSaveTimer); meSaveTimer=setTimeout(autosaveProfile,400); };
+  v.addEventListener("input",onEdit); v.addEventListener("change",onEdit);
+})();
 async function aiScripts(btn){
   if(!CAP.sample) return;
   const c=collectProfile(); S.profile=Object.assign({},c,{saved:true}); save();
@@ -1343,7 +1366,7 @@ renderGuide(); renderBank(); renderRoadmap(); renderPractice(); renderMock(); re
   const [tts,dict,sample,db,user]=await Promise.all(["tts","dictation","sample","db","user"].map(n=>window.claude.use(n).catch(()=>null)));
   CAP.tts=tts; CAP.dict=dict; CAP.sample=sample;
   if(dict) bindDict();
-  renderPractice(); renderMe(); if(!M.qs.length) renderMock();
+  renderPractice(); safeRenderMe(); if(!M.qs.length) renderMock();
   if(db&&user){
     try{
       const id=await user.id();
