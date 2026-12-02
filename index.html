@@ -1297,7 +1297,17 @@ function renderGuide(){
       h("p",{class:"small muted"},"오픽은 IM1·IM2·IM3를 가르는 세부 기준을 공개하지 않습니다. 위 '실전 기준'은 ACTFL 공개 기술과 수험 후기를 바탕으로 정리한 연습 목표입니다.")),
 
     h("div",{class:"card stack"},
-      h("h2",null,hasProfile()?"내 서베이 조합":"추천 서베이 (12개, 이야기 3~4개로 전부 덮기)"),
+      h("div",{class:"row",style:"justify-content:space-between"},h("h2",null,hasProfile()?"내 서베이 조합":"추천 서베이 (12개, 이야기 3~4개로 전부 덮기)"),
+        hasProfile()?h("button",{class:"small",onclick:async(e)=>{
+          const p=S.profile, lab=(k,v)=>((OPT[k]||[]).find(o=>o[0]===v)||[,v||"선택 안 함"])[1], acts=myActs();
+          const txt=["[내 오픽 서베이 조합]",
+            "지금 상태(실제): "+lab("status",p.status)+" / 사는 곳(실제): "+lab("live",p.live),
+            "서베이 1번 직업: "+lab("surveyJob",p.surveyJob),"서베이 2번 학생: "+lab("surveyStudent",p.surveyStudent),"서베이 3번 거주: "+lab("surveyLive",p.surveyLive),
+            ...["여가","취미","운동","휴가"].map(sec=>sec+": "+(ACTS.filter(a=>a.sec===sec&&acts.includes(a.id)).map(a=>a.id==="gym"&&p.exPlace==="home"?"헬스(홈트)":a.ko).join(", ")||"없음")),
+            "합계: "+acts.length+"개"].join("\n");
+          try{ await navigator.clipboard.writeText(txt); toast("복사했어요. Claude에게 붙여 넣으세요."); }
+          catch(_){ const ta=h("textarea",{style:"min-height:180px",readonly:true}); ta.value=txt; e.currentTarget.after(ta); ta.select(); toast("자동 복사가 안 돼서 아래에 글을 띄웠어요. 직접 복사해 주세요."); }
+        }},"내 조합 복사하기"):null),
       h("p",{class:"muted"},hasProfile()?"'내 이야기'에서 체크한 활동으로 만든 조합입니다. 서베이에서 고른 항목이 질문으로 돌아오니, 실제로 해 본 것만 고르는 게 가장 말하기 쉽습니다.":"서베이에서 고른 항목이 질문으로 돌아옵니다. 직업·학생 관련 질문을 피하고, 서로 이야기를 재활용할 수 있는 항목끼리 묶는 것이 핵심입니다. '내 이야기'에서 실제로 하는 활동을 체크하면 내 조합으로 바뀝니다."),
       (()=>{
         const st=hasProfile()?S.profile.status:"graduated";
