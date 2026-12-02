@@ -490,10 +490,12 @@ ACTS.forEach(a=>{
 });
 
 
-const P_DEF={name:"",age:"",status:"",major:"",job:"",live:"",surveyLive:"",mate:"",mateG:"",exPlace:"",area:"",htype:"",rooms:"",fav:"custom",favCustom:"",homeCustom:"",since:"",pers:"custom",persCustom:"",acts:[],park:"",parkCustom:"",parkFreq:"",parkWith:"",movie:"",movieAbout:"",movieWhen:"",movieWith:"",movieWhy:"custom",movieCustom:"",trip:"",tripWhen:"",tripWith:"",tripDays:"",tripEvent:"custom",tripCustom:"",epAct:"",epWhen:"",epWith:"",epEvent:"custom",epCustom:"",extra:""};
+const P_DEF={name:"",age:"",status:"",major:"",job:"",live:"",surveyJob:"",surveyStudent:"",surveyLive:"",mate:"",mateG:"",exPlace:"",area:"",htype:"",rooms:"",fav:"custom",favCustom:"",homeCustom:"",since:"",pers:"custom",persCustom:"",acts:[],park:"",parkCustom:"",parkFreq:"",parkWith:"",movie:"",movieAbout:"",movieWhen:"",movieWith:"",movieWhy:"custom",movieCustom:"",trip:"",tripWhen:"",tripWith:"",tripDays:"",tripEvent:"custom",tripCustom:"",epAct:"",epWhen:"",epWith:"",epEvent:"custom",epCustom:"",extra:""};
 const OPT={
  status:[["","선택 안 함"],["graduating","대학생, 내년 졸업 예정"],["enrolled","대학생 (재학 중)"],["leave","휴학 중"],["graduated","졸업함 (취업 준비 등)"],["working","직장인"]],
- surveyLive:[["","실제대로 고르기"],["alone","★ 홀로 거주로 고르기 (추천: 가족·룸메이트 질문이 줄어듦)"]],
+ surveyJob:[["","선택 안 함"],["none","★ 일 경험 없음 (추천)"],["real","실제 직업대로"]],
+ surveyStudent:[["","선택 안 함"],["no5","★ 아니요 → 수강 후 5년 이상 지남 (추천)"],["yes","예 (학교·수업 질문이 나올 수 있음)"]],
+ surveyLive:[["","선택 안 함 (실제대로)"],["alone","★ 홀로 거주 (추천)"]],
  exPlace:[["","선택 안 함"],["gym","헬스장에서"],["home","집에서 (홈트)"]],
  mateG:[["","정하지 않음 (이름으로만 부르기)"],["he","남자 (he)"],["she","여자 (she)"]],
  live:[["","선택 안 함"],["friend","친구·룸메이트와 함께"],["alone","혼자"],["family","가족과 함께"],["dorm","기숙사"]],
@@ -609,6 +611,35 @@ function refreshAva(){
   t.qs=[home,...own,...others].slice(0,12);
 }
 ACTS.forEach(a=>{ if(a.en&&!AVA_SKIP.includes(a.id)) SCRIPT_Q["ava_"+a.id]="Ava가 \""+avaLine(a)+"\"라고 함. Ava에게 질문 3~4개."; });
+/* roleplay: every set gets scripts; keys rp_<set>_ask / _solve / _rel */
+const RP_STEP=["ask","solve","rel"];
+TOPICS.filter(t=>t.cat==="rp").forEach(t=>t.qs.forEach((q,i)=>{ q[2]=t.id+"_"+RP_STEP[i]; }));
+const RP_SCRIPTS={
+ rp_movie_ask:MODELS.rp_ask,
+ rp_movie_solve:MODELS.rp_solve,
+ rp_hotel_ask:`Hi, I'm calling because I'd like to book a room. I have a few questions. First, do you have any rooms available from this Friday to Sunday? Also, how much is it per night? Is breakfast included? And is there free Wi-Fi in the room? Lastly, how far is the hotel from the nearest subway station? Okay, thank you so much. I'll call back to make a reservation.`,
+ rp_hotel_solve:`Excuse me, I think there's a problem. I booked a room here, but you're saying there's no reservation under my name. That's strange. I made the reservation online last week, and I have the confirmation email right here on my phone. Let me show you. Could you check if it's under a different spelling of my name? Or, if there's any room available tonight, I'd be happy to take it, and we can sort out the payment later. Otherwise, could you recommend another hotel nearby? I'd really appreciate your help.`,
+ rp_phone_ask:`Hi, I'm looking for a new phone, and I'm interested in this one. Can I ask you a few questions? First, how much is it? Is there any discount right now? Also, how long does the battery last? What colors does it come in? And lastly, does it come with a warranty? Okay, thank you. I think I'll think about it a little more.`,
+ rp_phone_solve:`Hi, I'm calling about a phone I bought at your store a few days ago. It's not working properly. The screen keeps freezing, and the battery dies really fast. I've already tried restarting it, but it didn't help. So I'd like to ask a few things. First, can I exchange it for a new one? If that's not possible, could you repair it for free? Or, I'd also be okay with a full refund. Please let me know which one is possible. Thank you.`,
+ rp_concert_ask:`Hi, I'm calling to ask about the concert this Saturday. I have a few questions. First, are there still tickets available? How much are they? Also, what time does the concert start, and how long does it last? Is there a parking lot near the concert hall? And lastly, can I get a discount if I buy two tickets? Thank you so much for your help.`,
+ rp_concert_solve:`Hey, it's me. I'm really sorry, but I have some bad news. I just found out that I have an important appointment this Saturday, so I can't go to the concert with you. I feel so bad. So I have a few ideas. First, you could go with another friend, and I'll give you my ticket. Or, I can try to sell the tickets online, and we can go to another concert together next time. Otherwise, I can check if we can change the date. What do you think? Let me know. Sorry again.`,
+ rp_friend_ask:`Hey, thanks for inviting me to your party this weekend! I'm really excited. I have a few questions. First, what time does it start? And where is it? Is it at your place? Also, who else is coming? Should I bring anything, like food or drinks? And lastly, is there a dress code? Okay, thanks. See you this weekend!`,
+ rp_friend_solve:`Hey, it's me. I'm so sorry, but something happened. I was on my way to your party with the food I promised to bring, but I tripped and dropped it. It's totally ruined. So here are a few ideas. First, I can stop by a store and buy some snacks and drinks instead. Or, we could order some pizza when I get there, and I'll pay for it. Otherwise, I can make something quick at your place if you have some ingredients. Which one sounds good to you? Again, I'm so sorry.`
+};
+/* 13번 related experience = the learner's own story: a fill-in frame, opened by the situation */
+const RP_REL_OPEN={
+ rp_movie:"Oh, yes. Something like that happened to me [when]. I made plans to [what] with [who].",
+ rp_hotel:"Oh, yes. I had an unexpected problem when I traveled to [where] [when].",
+ rp_phone:"Oh, yes. [When], I bought [what], but there was a problem with it.",
+ rp_concert:"Oh, yes. [When], I had to cancel my plans to [what] with [who].",
+ rp_friend:"Oh, I remember a really fun party. It was [when], at [where], and I went there with [who]."
+};
+TOPICS.filter(t=>t.cat==="rp").forEach(t=>{
+  RP_SCRIPTS[t.id+"_rel"]=RP_REL_OPEN[t.id]+(t.id==="rp_friend"
+    ?" When I got there, [what you saw]. We [what you did]. The best part was [the most memorable moment]. I felt [how you felt]. So yeah, that's one of the best parties I've ever been to."
+    :" But then, [what went wrong]. I was so [how you felt]. So I [what you did]. In the end, [how it ended]. Since then, I always [what you do now]. So that's what happened.");
+  t.qs.forEach((q,i)=>{ SCRIPT_Q[t.id+"_"+RP_STEP[i]]=q[1]; });
+});
 function hasProfile(){return !!(S.profile&&S.profile.saved);}
 function myActs(){ const a=hasProfile()&&Array.isArray(S.profile.acts)?S.profile.acts:DEFAULT_ACTS; return ACTS.filter(x=>a.includes(x.id)).map(x=>x.id); }
 function hasAct(id){ return myActs().includes(id); }
@@ -633,6 +664,7 @@ function withPhrase(p,w){ return {friends:"with my friends",mate:p.live==="frien
    koSeed: the learner's own Korean notes for that script (pre-filled into "한국어로 쓰고 영어로 바꾸기"). */
 function myScripts(p){
   p=Object.assign({},p||prof());
+  if(p.surveyStudent==="no5"&&["graduating","enrolled","leave"].includes(p.status)) s+=", 서베이 학생 여부는 '아니요'로 답함(자기소개에서는 사실대로 학생이라고 말해도 됨)";
   if(p.surveyLive==="alone"&&p.live!=="alone") p.live="alone"; // answer the way the survey says
   const ht=HT[p.htype]||"[an apartment / a house]";
   const kind=t=>/\[[^\]]+\]/.test(t)?"blank":"mine";
@@ -640,7 +672,7 @@ function myScripts(p){
     graduating:`I'm a university student, and I'm majoring in ${p.major}. I'm in my last year, so I'm going to graduate next year.`,
     enrolled:`I'm a university student, and I'm majoring in ${p.major}.`,
     leave:`I'm a university student majoring in ${p.major}, but I'm taking a semester off right now.`,
-    graduated:`I'm not a student anymore. I graduated from university, where I majored in ${p.major}.`,
+    graduated:`I'm not a student anymore. I graduated from university.`,
     working:`I'm working ${p.job?"as "+p.job:"[what you do]"} these days.`}[p.status]||"[I'm a student / I'm working / ...]";
   const live={
     friend:`I live with my friend ${p.mate} in ${ht} in ${p.area}.`,
@@ -708,7 +740,12 @@ function myScripts(p){
   const ownT=[]; for(const id of p.acts){ const t=actTopic(actById(id)); if(!ownT.includes(t)) ownT.push(t); }
   ["park","concert","movie","beach","cafe","travel","music","walk","tv","shopping","cook","gym","bike","homefit","stay"].filter(t=>!ownT.includes(t)).slice(0,2)
     .forEach(t=>{ const tp=TOPICS.find(x=>x.id===t); const tx=noScript(t,p); list.push(["no_"+t,"안 하는 주제 말하기 ("+(tp?tp.ko:t)+")",t,0,tx,"mine",""]); });
-  list.push(["rp_ask","롤플레이 질문하기","rp_movie",0,MODELS.rp_ask,"example",""],["rp_solve","롤플레이 문제해결","rp_movie",1,MODELS.rp_solve,"example",""],
+  TOPICS.filter(t=>t.cat==="rp").forEach(t=>{
+    list.push([t.id+"_ask","11번 질문하기",t.id,0,RP_SCRIPTS[t.id+"_ask"],"example",""],
+              [t.id+"_solve","12번 문제해결",t.id,1,RP_SCRIPTS[t.id+"_solve"],"example",""],
+              [t.id+"_rel","13번 관련 경험 (내 이야기)",t.id,2,RP_SCRIPTS[t.id+"_rel"],"blank",""]);
+  });
+  list.push(
     ["ava","Ava에게 질문 (집)","ava",0,`Oh, you live in an apartment? ${p.htype==="apartment"?"Me too! ":""}That's cool. I have some questions about your home. First, where is your apartment? Is it in a big city? How long have you lived there? And how many rooms does it have? What's your favorite room, and why? Lastly, do you live alone or with someone? Okay, thanks, Ava. I'd love to hear about it.`,"mine",""]);
   refreshAva();
   const avaQs=(TOPICS.find(x=>x.id==="ava")||{qs:[]}).qs;
@@ -722,6 +759,7 @@ function myScripts(p){
 function modelFor(key){
   if(!key) return null;
   if(/^(q_|no_)/.test(key)&&S.myScripts&&S.myScripts[key]) return {text:S.myScripts[key],mine:true};
+  if(/^rp_[a-z]+_(ask|solve|rel)$/.test(key)&&RP_SCRIPTS[key]) return {text:(S.myScripts&&S.myScripts[key])||(S.aiModels&&S.aiModels[key])||RP_SCRIPTS[key],mine:true};
   if(key.startsWith("ava_")){ const a=actById(key.slice(4)); if(a) return {text:(S.myScripts&&S.myScripts[key])||(S.aiModels&&S.aiModels[key])||avaScript(a),mine:hasProfile()}; }
   if(key.startsWith("no_")&&hasProfile()&&NEG[key.slice(3)]) return {text:(S.aiModels&&S.aiModels[key])||noScript(key.slice(3)),mine:true};
   if(hasProfile()){
@@ -807,6 +845,7 @@ function migrateState(){
   const p=S.profile; if(!p||!Array.isArray(p.acts)) return;
   if(p.acts.includes("homefit")){ p.acts=p.acts.filter(x=>x!=="homefit"); if(!p.acts.includes("gym")) p.acts.push("gym"); p.exPlace="home"; }
   p.acts=p.acts.filter(id=>ACTS.some(a=>a.id===id));
+  [["rp_ask","rp_movie_ask"],["rp_solve","rp_movie_solve"]].forEach(([o,n])=>{ ["myScripts","aiModels"].forEach(b=>{ if(S[b]&&S[b][o]&&!S[b][n]){ S[b][n]=S[b][o]; delete S[b][o]; } }); });
   if(!p.migV||p.migV<2){
     const OLD={movieWhen:"last year",movieWith:"my friend",tripWhen:"Last summer",tripWith:"my two best friends",tripDays:"three days",epWhen:"last year"};
     for(const k in OLD) if(p[k]===OLD[k]) p[k]="";
@@ -1073,9 +1112,12 @@ function renderMe(){
       h("p",{class:"muted",style:"max-width:68ch"},"내가 실제로 겪은 이야기여야 시험장에서 자연스럽게 나오고, 외우기도 훨씬 쉽습니다. 영어 칸은 영어로 적어 주세요. 이름과 장소는 로마자로 적으면 됩니다(예: Hongdae, Han River Park). 대본은 저장한 뒤 한 문장씩 직접 고칠 수도 있습니다.")),
     actBox,
     h("div",{class:"grid2"},
-      box("box-basic","기본 정보",fld("영어 이름","name","Minji"),fld("나이","age","23"),sel("지금 상태","status"),fld("전공 (영어)","major","business, computer science"),fld("하는 일 (영어, 선택)","job","an office worker / a nurse"),sel("성격","pers"),
+      box("box-basic","기본 정보",fld("영어 이름","name","Minji"),fld("나이","age","23"),sel("지금 상태 (실제)","status"),
+        h("div",{class:"sunk stack",style:"gap:8px"},h("b",{class:"small"},"서베이에서 고를 답 (실제와 달라도 됨)"),
+          sel("서베이 1번(직업)에서는","surveyJob"),h("p",{class:"small muted",style:"margin:-4px 0 0"},"★ 일 경험 없음: 회사·업무처럼 전문 용어가 많은 질문이 빠집니다."),
+          sel("서베이 2번(학생)에서는","surveyStudent"),h("p",{class:"small muted",style:"margin:-4px 0 0"},"★ 아니요 + 5년 이상: 학교·수업·과제 같은 학업 질문이 빠집니다. 자기소개에서는 사실대로 학생이라고 말해도 됩니다.")),fld("전공 (영어)","major","business, computer science"),fld("하는 일 (영어, 선택)","job","an office worker / a nurse"),sel("성격","pers"),
         h("div",{class:"stack",style:"gap:4px",id:"wrap-persCustom"},h("label",{for:"pf-persCustom",class:"small",style:"font-weight:700"},"내 성격 (한국어로)"),h("textarea",{id:"pf-persCustom",style:"min-height:90px;font-family:var(--f-body)",placeholder:"예: 처음엔 낯을 가리는데 친해지면 말이 많아지는 편. 계획 세우는 걸 좋아함."},p.persCustom||""))),
-      box("box-home","사는 곳",sel("누구와 사나요","live"),sel("서베이 3번(거주)에서는","surveyLive"),
+      box("box-home","사는 곳",sel("누구와 사나요","live"),sel("서베이 3번(거주)에서는 ★","surveyLive"),
         h("p",{class:"small muted",id:"surveyLiveNote"},"★ 홀로 거주를 고르면 집 질문이 '혼자 사는 집' 기준으로 나와서, 같이 사는 사람을 묘사하거나 관계를 설명할 일이 줄어듭니다. 이걸 고르면 자기소개·집 대본도 혼자 사는 기준으로 만들어 시험 때 헷갈리지 않게 합니다."),fld("같이 사는 사람 (영어)","mate","Jiwoo / my parents and my sister","친구와 살면 친구 이름, 가족과 살면 my parents처럼"),sel("같이 사는 사람을 영어로 부를 때","mateG"),fld("지역 (영어)","area","Mapo, Seoul"),
         h("div",{class:"grid2",style:"grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px"},sel("집 형태","htype"),sel("방 개수","rooms")),
         sel("집에서 제일 좋아하는 곳","fav"),
@@ -1124,7 +1166,11 @@ function renderMe(){
     vis("wrap-movieCustom",val("movieWhy")==="custom"); vis("wrap-tripCustom",val("tripEvent")==="custom");
     vis("box-park",on("park")); vis("box-movie",on("movie")); vis("box-trip",on("domestic")||on("abroad")); vis("box-ep",checked.length>0);
     const st=document.getElementById("pf-status").value, lv=document.getElementById("pf-live").value;
-    vis("wrap-major",st!=="working"); vis("wrap-job",st==="working"); vis("wrap-mate",lv==="friend"||lv==="family"); vis("wrap-surveyLive",lv!=="alone"); vis("surveyLiveNote",lv!=="alone"); vis("wrap-mateG",lv==="friend");
+    const sl=(document.getElementById("pf-surveyLive")||{}).value, solo=sl==="alone"; // survey says "live alone" → scripts are written that way
+    vis("wrap-major",["graduating","enrolled","leave"].includes(st)); vis("wrap-job",st==="working");
+    vis("wrap-surveyLive",lv!==""&&lv!=="alone"); vis("surveyLiveNote",lv!==""&&lv!=="alone");
+    vis("wrap-mate",(lv==="friend"||lv==="family")&&!solo); vis("wrap-mateG",lv==="friend"&&!solo);
+    vis("wrap-htype",lv!=="dorm"||solo); vis("wrap-rooms",lv!=="dorm"||solo);
     ["parkWith","epWith"].forEach(k=>{const s=document.getElementById("pf-"+k); if(s){ const o=[...s.options].find(o=>o.value==="mate"); if(o) o.hidden=!(lv==="friend"||lv==="family"); }});
     const cur=epSel.value||p.epAct; epSel.innerHTML="";
     checked.filter(a=>a.ing).forEach(a=>{const o=h("option",{value:a.id},a.ko); if(a.id===cur) o.selected=true; epSel.append(o);});
@@ -1141,6 +1187,9 @@ function renderMe(){
   // scripts
   const rows=myScripts();
   const list=h("div",{class:"stack"});
+  const rpBoxes={};
+  const rpHost=t=>{ if(!rpBoxes[t]){ const body=h("div",{class:"stack",style:"margin-top:10px"}); const tp=TOPICS.find(x=>x.id===t);
+      list.append(h("details",{class:"card"},h("summary",{style:"cursor:pointer;font-weight:700"},"롤플레이: "+(tp?tp.ko:t)+" (11·12·13번)"),body)); rpBoxes[t]=body; } return rpBoxes[t]; };
   rows.forEach(([key,title,topic,idx,tpl,kind,seed])=>{
     const own=S.myScripts&&S.myScripts[key], ai=S.aiModels&&S.aiModels[key];
     const txt=hasProfile()?(own||ai||tpl):(MODELS[key]||tpl);
@@ -1154,7 +1203,7 @@ function renderMe(){
       h("div",{class:"row"},
       h("button",{class:"primary small",onclick:()=>{ S.myScripts=Object.assign({},S.myScripts||{},{[key]:ed.value.trim()}); save(); renderMe(); renderPractice(); toast("고친 대본을 저장했어요."); }},"저장"),
       h("button",{class:"small",onclick:()=>{edWrap.hidden=true;body.hidden=false;}},"취소")));
-    list.append(h("div",{class:"card stack"},
+    (/^rp_/.test(key)?rpHost(topic):list).append(h("div",{class:"card stack"},
       h("div",{class:"row",style:"justify-content:space-between"},h("div",{class:"row"},h("h3",null,title),h("span",{class:"chip"+(src==="직접 고침"?" acc":warnChip?" warn":"")},src)),h("div",{class:"row"},
         h("button",{class:"small",onclick:(e)=>speak(txt.slice(0,1990),e.currentTarget)},"▶ 듣기"),h("button",{class:"ghost small",onclick:stopSpeak},"■"),
         hasProfile()?h("button",{class:warnChip?"primary small":"small",onclick:()=>{body.hidden=true;edWrap.hidden=false;const d=edWrap.querySelector("details");if(d&&(warnChip||seed))d.open=true;ed.focus();}},warnChip?"내 이야기로 바꾸기":"직접 고치기"):null,
@@ -1190,7 +1239,7 @@ function autosaveProfile(){
 async function aiScripts(btn){
   if(!CAP.sample) return;
   flushProfile(); autosaveProfile(); const c=collectProfile();
-  const keys=myScripts().map(r=>r[0]).filter(k=>SCRIPT_Q[k]);
+  const keys=myScripts().map(r=>r[0]).filter(k=>SCRIPT_Q[k]&&!/^rp_[a-z]+_(ask|solve)$/.test(k));
   const chunks=[]; for(let i=0;i<keys.length;i+=6) chunks.push(keys.slice(i,i+6)); // small batches so no answer gets cut off
   btn.disabled=true; const old=btn.textContent;
   const promptFor=ks=>`너는 OPIc 대비 영어 스피킹 코치다. 아래 학습자의 실제 정보를 바탕으로, 학습자가 시험에서 '자기 이야기'로 말할 답변 대본을 영어로 써라.
@@ -1257,9 +1306,11 @@ function renderGuide(){
         return h("div",{class:"survey"},
           h("div",{class:"s"},h("h4",null,"1. 직업"),h("b",null,"★ 일 경험 없음"),
             h("p",{class:"small",style:"margin-top:6px"},"회사·업무·동료처럼 전문 용어가 많은 질문 세트가 빠집니다. 수험 자료들이 공통으로 권합니다."),
+            hasProfile()&&S.profile.surveyJob==="real"?h("p",{class:"small",style:"margin-top:6px;color:var(--warn)"},"지금은 '실제 직업대로' 고르게 되어 있어요. 업무 질문이 나올 수 있습니다."):null,
             st==="working"?h("p",{class:"small",style:"margin-top:6px"},"실제로 일하고 있어도 이렇게 고르면 회사·업무 질문 세트가 빠져 준비량이 줄어듭니다. 자기소개에서는 사실대로 일한다고 말하면 됩니다. 업무 이야기가 편하다면 사실대로 골라도 됩니다."):null),
           h("div",{class:"s"},h("h4",null,"2. 학생"),h("b",null,"★ 아니요 → 수강 후 5년 이상 지남"),
             h("p",{class:"small",style:"margin-top:6px"},"'예'를 고르면 학교·수업·과제 같은 학업 질문이 나올 수 있고, 어휘 부담이 큽니다. '아니요 + 5년 이상'은 학업 주제를 가장 멀리 밀어내는 선택이라 대부분 이렇게 고릅니다(한 집계에서 비학생 선택자의 82%)."),
+            hasProfile()&&S.profile.surveyStudent==="yes"?h("p",{class:"small",style:"margin-top:6px;color:var(--warn)"},"지금은 '예'로 고르게 되어 있어요. 학교·수업 질문이 나올 수 있습니다."):null,
             (hasProfile()&&["graduating","enrolled","leave"].includes(st))?h("p",{class:"small",style:"margin-top:6px"},"실제로 학생이어도 괜찮습니다. 서베이는 질문 주제를 정하는 용도라 실제와 대조하지 않는다고 알려져 있습니다. 1번 자기소개는 채점에서 빠진다는 얘기가 많아서, 자기소개에서는 사실대로 '대학생'이라고 해도 됩니다(공식 확인은 아님)."):null),
           (()=>{ const real=hasProfile()&&S.profile.live?S.profile.live:"alone", pick=hasProfile()&&S.profile.surveyLive==="alone"?"alone":real;
             const name={alone:"개인 주택이나 아파트에 홀로 거주",friend:"친구나 룸메이트와 함께 주택이나 아파트에 거주",family:"가족과 함께 주택이나 아파트에 거주",dorm:"학교 기숙사"};
