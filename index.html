@@ -454,6 +454,15 @@ const ACTS=[
  {id:"abroad",sec:"휴가",ko:"해외 여행",topic:"travel",en:"traveling abroad",ing:"on a trip abroad"}
 ];
 const SEC_MIN={"여가":2,"취미":1,"운동":1,"휴가":1};
+/* ★ recommended: the 12 most guides agree on, grouped by the one story that answers each group */
+const REC={movie:"watch",show:"watch",concert:"watch",music:"watch",park:"out",jog:"out",walk:"out",domestic:"trip",abroad:"trip",stay:"trip",noex:"fill",shopping:"fill"};
+const REC_GROUPS={
+ watch:["관람 묶음","영화·공연·콘서트·음악 감상은 '친구와 공연이나 영화 보러 간 날' 이야기 하나로 네 주제를 다 답할 수 있어요."],
+ out:["산책 묶음","공원 가기·걷기·조깅은 '동네 공원에서 걷거나 뛰는 장면' 하나로 답할 수 있어요."],
+ trip:["여행 묶음","국내 여행·해외 여행·집에서 보내는 휴가는 여행 이야기 하나와 '집에서 쉬는 휴가' 하나로 묶여요."],
+ fill:["개수 채우기","쇼핑은 누구나 할 말이 있고, '운동을 전혀 하지 않음'은 운동 개수를 쉽게 채워요. 조깅·걷기와 같이 골라도 됩니다(‘가끔 걷지만 운동이라 할 정도는 아니다’로 답하면 돼요)."]
+};
+const RATE={park:82.8,movie:75.4,beach:53.3,concert:48.8,show:46.7,music:88.7,walk:80.0,jog:67.4,noex:55.1,gym:30.0,abroad:81.2,stay:80.9,domestic:79.8,biza:11.9,bizd:10.9};
 const DEFAULT_ACTS=["movie","show","concert","park","beach","cafe","music","jog","walk","domestic","abroad","stay"];
 const actById=id=>ACTS.find(a=>a.id===id);
 /* question bank of an activity; 헬스 done at home is answered as a home workout */
@@ -473,9 +482,10 @@ ACTS.forEach(a=>{
 });
 
 
-const P_DEF={name:"",age:"",status:"graduating",major:"",job:"",live:"friend",mate:"",mateG:"",exPlace:"gym",area:"",htype:"apartment",rooms:"two",fav:"custom",favCustom:"",homeCustom:"",since:"",pers:"custom",persCustom:"",acts:[],park:"",parkCustom:"",parkFreq:"",parkWith:"",movie:"",movieAbout:"",movieWhen:"",movieWith:"",movieWhy:"custom",movieCustom:"",trip:"",tripWhen:"",tripWith:"",tripDays:"",tripEvent:"custom",tripCustom:"",epAct:"",epWhen:"",epWith:"",epEvent:"custom",epCustom:"",extra:""};
+const P_DEF={name:"",age:"",status:"graduating",major:"",job:"",live:"friend",surveyLive:"",mate:"",mateG:"",exPlace:"gym",area:"",htype:"apartment",rooms:"two",fav:"custom",favCustom:"",homeCustom:"",since:"",pers:"custom",persCustom:"",acts:[],park:"",parkCustom:"",parkFreq:"",parkWith:"",movie:"",movieAbout:"",movieWhen:"",movieWith:"",movieWhy:"custom",movieCustom:"",trip:"",tripWhen:"",tripWith:"",tripDays:"",tripEvent:"custom",tripCustom:"",epAct:"",epWhen:"",epWith:"",epEvent:"custom",epCustom:"",extra:""};
 const OPT={
  status:[["graduating","대학생, 내년 졸업 예정"],["enrolled","대학생 (재학 중)"],["leave","휴학 중"],["graduated","졸업함 (취업 준비 등)"],["working","직장인"]],
+ surveyLive:[["","실제대로 고르기"],["alone","★ 홀로 거주로 고르기 (추천: 가족·룸메이트 질문이 줄어듦)"]],
  exPlace:[["gym","헬스장에서"],["home","집에서 (홈트)"]],
  mateG:[["","정하지 않음 (이름으로만 부르기)"],["he","남자 (he)"],["she","여자 (she)"]],
  live:[["friend","친구·룸메이트와 함께"],["alone","혼자"],["family","가족과 함께"],["dorm","기숙사"]],
@@ -614,7 +624,8 @@ function withPhrase(p,w){ return {friends:"with my friends",mate:p.live==="frien
          "example" = example content the learner should replace with their own story.
    koSeed: the learner's own Korean notes for that script (pre-filled into "한국어로 쓰고 영어로 바꾸기"). */
 function myScripts(p){
-  p=p||prof();
+  p=Object.assign({},p||prof());
+  if(p.surveyLive==="alone"&&p.live!=="alone") p.live="alone"; // answer the way the survey says
   const ht=HT[p.htype]||"an apartment";
   const kind=t=>/\[[^\]]+\]/.test(t)?"blank":"mine";
   const status={
@@ -736,6 +747,7 @@ function profileSummary(){
   if(p.epAct) s+=`, 기억에 남는 일: ${actById(p.epAct).ko} 중 ${p.epEvent==="custom"?(p.epCustom?"직접 쓴 이야기: "+p.epCustom:"(아직 안 씀: [대괄호]로 남길 것)"):lab("epEvent",p.epEvent)} (${p.epWhen}, ${lab("epWith",p.epWith)})`;
   const notes=[["성격",p.pers==="custom"?p.persCustom:""],["좋아하는 곳",p.fav==="custom"?p.favCustom:""],["집",p.homeCustom],["공원에서 하는 것",p.acts.includes("park")?p.parkCustom:""],["영화가 기억에 남는 이유",p.acts.includes("movie")&&p.movieWhy==="custom"?p.movieCustom:""],["여행에서 있었던 일",(p.acts.includes("domestic")||p.acts.includes("abroad"))&&p.tripEvent==="custom"?p.tripCustom:""]].filter(x=>x[1]);
   if(notes.length) s+=", "+notes.map(x=>x[0]+": "+x[1]).join(", ");
+  if(p.surveyLive==="alone"&&p.live!=="alone") s+=", 서베이에는 '홀로 거주'로 답함: 집·자기소개 대본은 혼자 사는 기준으로 쓰고 같이 사는 사람은 언급하지 말 것";
   if(p.extra) s+=`, 추가 이야기: ${p.extra}`;
   return s;
 }
@@ -1027,7 +1039,15 @@ function renderMe(){
     legacy?h("p",{class:"small",style:"color:var(--warn)"},"예전 버전에서 저장한 정보라 기본 추천 12개가 체크되어 있어요. 하지 않는 활동은 체크를 풀어 주세요. 바꾸는 즉시 저장됩니다."):null,
     ...["여가","취미","운동","휴가"].map(sec=>h("div",{class:"stack",style:"gap:6px"},h("div",{class:"eyebrow"},sec),
       h("div",{class:"row",style:"gap:6px 14px"},ACTS.filter(a=>a.sec===sec).map(a=>h("label",{class:"small",style:"display:inline-flex;gap:6px;align-items:center;cursor:pointer"},
-        h("input",{type:"checkbox",id:"act-"+a.id,checked:acts0.includes(a.id),onchange:sync,style:"width:16px;height:16px;accent-color:var(--accent)"}),a.ko))))),
+        h("input",{type:"checkbox",id:"act-"+a.id,checked:acts0.includes(a.id),onchange:sync,style:"width:16px;height:16px;accent-color:var(--accent)"}),a.ko,
+        REC[a.id]?h("span",{class:"chip acc",title:REC_GROUPS[REC[a.id]][0],style:"padding:0 6px"},"★추천"):null,
+        RATE[a.id]?h("span",{class:"muted",style:"font-size:11px"},RATE[a.id]+"%"):null))))),
+    h("details",{class:"sunk small"},h("summary",{style:"cursor:pointer;font-weight:700"},"★추천은 왜? (가장 수월한 12개 조합)"),
+      h("div",{class:"stack",style:"gap:6px;margin-top:8px"},
+        h("p",null,"오픽 수험 자료들이 공통으로 권하는 조합입니다. 서로 이야기를 돌려 쓸 수 있어서, 이야기 4~5개만 준비해도 12개를 모두 답할 수 있습니다. 서베이는 실제와 달라도 된다고 알려져 있지만, 고른 항목에 대한 영어 답은 준비해야 합니다."),
+        ...Object.values(REC_GROUPS).map(([n,w])=>h("p",null,h("b",null,n+": "),w)),
+        h("p",{class:"muted"},"숫자(%)는 한 오픽 준비 서비스 사용자 약 1만 명이 고른 비율입니다(자기 선택 표본이라 전체 응시자 대표는 아님). 실제로 하는 활동이 있으면 그걸 우선하고, 모자란 개수를 ★추천으로 채우는 게 가장 말하기 쉽습니다."),
+        h("button",{class:"small",onclick:()=>{ Object.keys(REC).forEach(id=>{const c=document.getElementById("act-"+id); if(c&&!c.checked){c.checked=true;c.dispatchEvent(new Event("change",{bubbles:true}));}}); toast("★추천 항목을 체크했어요. 내가 체크해 둔 항목은 그대로 둡니다."); }},"★추천 12개 체크하기 (내 체크는 유지)"))),
     h("div",{id:"wrap-exPlace",class:"stack",style:"gap:4px;max-width:320px"},h("label",{for:"pf-exPlace",class:"small",style:"font-weight:700"},"헬스는 어디서 하나요?"),
       h("select",{id:"pf-exPlace",onchange:sync},OPT.exPlace.map(([val,ko])=>{const o=h("option",{value:val},ko); if((p.exPlace||"gym")===val) o.selected=true; return o;})),
       h("span",{class:"small muted"},"서베이에 '홈트' 항목은 없습니다. 집에서 운동한다면 '헬스'를 고르고 여기서 '집에서'를 선택하세요. 헬스 질문에 홈트 이야기로 답하는 대본이 만들어집니다.")),
@@ -1041,7 +1061,8 @@ function renderMe(){
     h("div",{class:"grid2"},
       box("box-basic","기본 정보",fld("영어 이름","name","Minji"),fld("나이","age","23"),sel("지금 상태","status"),fld("전공 (영어)","major","business, computer science"),fld("하는 일 (영어, 선택)","job","an office worker / a nurse"),sel("성격","pers"),
         h("div",{class:"stack",style:"gap:4px",id:"wrap-persCustom"},h("label",{for:"pf-persCustom",class:"small",style:"font-weight:700"},"내 성격 (한국어로)"),h("textarea",{id:"pf-persCustom",style:"min-height:90px;font-family:var(--f-body)",placeholder:"예: 처음엔 낯을 가리는데 친해지면 말이 많아지는 편. 계획 세우는 걸 좋아함."},p.persCustom||""))),
-      box("box-home","사는 곳",sel("누구와 사나요","live"),fld("같이 사는 사람 (영어)","mate","Jiwoo / my parents and my sister","친구와 살면 친구 이름, 가족과 살면 my parents처럼"),sel("같이 사는 사람을 영어로 부를 때","mateG"),fld("지역 (영어)","area","Mapo, Seoul"),
+      box("box-home","사는 곳",sel("누구와 사나요","live"),sel("서베이 3번(거주)에서는","surveyLive"),
+        h("p",{class:"small muted",id:"surveyLiveNote"},"★ 홀로 거주를 고르면 집 질문이 '혼자 사는 집' 기준으로 나와서, 같이 사는 사람을 묘사하거나 관계를 설명할 일이 줄어듭니다. 이걸 고르면 자기소개·집 대본도 혼자 사는 기준으로 만들어 시험 때 헷갈리지 않게 합니다."),fld("같이 사는 사람 (영어)","mate","Jiwoo / my parents and my sister","친구와 살면 친구 이름, 가족과 살면 my parents처럼"),sel("같이 사는 사람을 영어로 부를 때","mateG"),fld("지역 (영어)","area","Mapo, Seoul"),
         h("div",{class:"grid2",style:"grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px"},sel("집 형태","htype"),sel("방 개수","rooms")),
         sel("집에서 제일 좋아하는 곳","fav"),
         h("div",{class:"stack",style:"gap:4px",id:"wrap-favCustom"},h("label",{for:"pf-favCustom",class:"small",style:"font-weight:700"},"좋아하는 곳과 이유 (한국어로)"),h("textarea",{id:"pf-favCustom",style:"min-height:90px;font-family:var(--f-body)",placeholder:"예: 창가 책상. 햇빛이 잘 들어서 거기서 커피 마시면서 공부함."},p.favCustom||"")),
@@ -1089,14 +1110,14 @@ function renderMe(){
     vis("wrap-movieCustom",val("movieWhy")==="custom"); vis("wrap-tripCustom",val("tripEvent")==="custom");
     vis("box-park",on("park")); vis("box-movie",on("movie")); vis("box-trip",on("domestic")||on("abroad")); vis("box-ep",checked.length>0);
     const st=document.getElementById("pf-status").value, lv=document.getElementById("pf-live").value;
-    vis("wrap-major",st!=="working"); vis("wrap-job",st==="working"); vis("wrap-mate",lv==="friend"||lv==="family"); vis("wrap-mateG",lv==="friend");
+    vis("wrap-major",st!=="working"); vis("wrap-job",st==="working"); vis("wrap-mate",lv==="friend"||lv==="family"); vis("wrap-surveyLive",lv!=="alone"); vis("surveyLiveNote",lv!=="alone"); vis("wrap-mateG",lv==="friend");
     ["parkWith","epWith"].forEach(k=>{const s=document.getElementById("pf-"+k); if(s){ const o=[...s.options].find(o=>o.value==="mate"); if(o) o.hidden=!(lv==="friend"||lv==="family"); }});
     const cur=epSel.value||p.epAct; epSel.innerHTML="";
     checked.filter(a=>a.ing).forEach(a=>{const o=h("option",{value:a.id},a.ko); if(a.id===cur) o.selected=true; epSel.append(o);});
     const n=checked.length, cnt=document.getElementById("actCount");
     const short=Object.entries(SEC_MIN).filter(([sec,m])=>checked.filter(a=>a.sec===sec).length<m).map(([sec,m])=>sec+" "+m+"개 이상");
     const ok=n>=12&&!short.length;
-    cnt.textContent=n+"개 선택 · "+(ok?"서베이 조건을 채웠어요.":[n<12?"합계 12개 이상 필요 ("+(12-n)+"개 더)":"",short.length?"부족: "+short.join(", "):""].filter(Boolean).join(" · "));
+    cnt.textContent=n+"개 선택 · "+(ok?(n>12?"서베이 조건을 채웠어요. 다만 고른 게 많을수록 나올 수 있는 주제도 늘어나서, 보통 딱 12개를 권해요. 준비하기 어려운 항목부터 빼 보세요.":"서베이 조건을 채웠어요."):[n<12?"합계 12개 이상 필요 ("+(12-n)+"개 더)":"",short.length?"부족: "+short.join(", "):""].filter(Boolean).join(" · "));
     cnt.style.color=ok?"var(--ok)":"var(--warn)";
   }
   sync();
@@ -1218,12 +1239,17 @@ function renderGuide(){
         const acts=myActs(), bySec=sec=>ACTS.filter(a=>a.sec===sec&&acts.includes(a.id)).map(a=>a.id==="gym"&&hasProfile()&&S.profile.exPlace==="home"?"헬스 (홈트로 답하기)":a.ko);
         const secCard=(n,sec)=>{const l=bySec(sec);return h("div",{class:"s"},h("h4",null,n+". "+sec+" ("+l.length+"개)"),h("b",null,l.length?l.join(", "):"선택 없음"));};
         return h("div",{class:"survey"},
-          h("div",{class:"s"},h("h4",null,"1. 직업"),h("b",null,"일 경험 없음"),
+          h("div",{class:"s"},h("h4",null,"1. 직업"),h("b",null,"★ 일 경험 없음"),
+            h("p",{class:"small",style:"margin-top:6px"},"회사·업무·동료처럼 전문 용어가 많은 질문 세트가 빠집니다. 수험 자료들이 공통으로 권합니다."),
             st==="working"?h("p",{class:"small",style:"margin-top:6px"},"실제로 일하고 있어도 이렇게 고르면 회사·업무 질문 세트가 빠져 준비량이 줄어듭니다. 자기소개에서는 사실대로 일한다고 말하면 됩니다. 업무 이야기가 편하다면 사실대로 골라도 됩니다."):null),
-          h("div",{class:"s"},h("h4",null,"2. 학생"),h("b",null,"아니오 → 수강 후 5년 이상 지남"),
-            (hasProfile()&&["graduating","enrolled","leave"].includes(st))?h("p",{class:"small",style:"margin-top:6px"},"실제로 학생이어도 이렇게 고르면 수업·전공 질문 세트가 빠져서 준비량이 줄어듭니다. 서베이 답은 대조하지 않는다고 알려져 있으니, 자기소개에서는 사실대로 학생이라고 말하면 됩니다. 학교 이야기가 편하다면 '예'를 골라도 되지만 수업 관련 질문이 추가됩니다."):null),
-          h("div",{class:"s"},h("h4",null,"3. 거주"),h("b",null,{alone:"개인 주택이나 아파트에 홀로 거주",friend:"친구나 룸메이트와 함께 주택이나 아파트에 거주",family:"가족과 함께 주택이나 아파트에 거주",dorm:"학교 기숙사"}[hasProfile()?S.profile.live:"alone"]),
-            h("p",{class:"small",style:"margin-top:6px"},hasProfile()?"사는 곳은 사실대로 고르세요. 집 질문에 내 실제 집을 묘사해야 말이 자연스럽게 나옵니다.":"혼자 산다고 고르면 가족·룸메이트 질문이 줄어든다는 이유로 많이 추천됩니다. 다른 사람과 산다면 '내 이야기'를 채우세요. 사실대로 고르는 쪽으로 바뀝니다.")),
+          h("div",{class:"s"},h("h4",null,"2. 학생"),h("b",null,"★ 아니요 → 수강 후 5년 이상 지남"),
+            h("p",{class:"small",style:"margin-top:6px"},"'예'를 고르면 학교·수업·과제 같은 학업 질문이 나올 수 있고, 어휘 부담이 큽니다. '아니요 + 5년 이상'은 학업 주제를 가장 멀리 밀어내는 선택이라 대부분 이렇게 고릅니다(한 집계에서 비학생 선택자의 82%)."),
+            (hasProfile()&&["graduating","enrolled","leave"].includes(st))?h("p",{class:"small",style:"margin-top:6px"},"실제로 학생이어도 괜찮습니다. 서베이는 질문 주제를 정하는 용도라 실제와 대조하지 않는다고 알려져 있습니다. 1번 자기소개는 채점에서 빠진다는 얘기가 많아서, 자기소개에서는 사실대로 '대학생'이라고 해도 됩니다(공식 확인은 아님)."):null),
+          (()=>{ const real=hasProfile()?S.profile.live:"alone", pick=hasProfile()&&S.profile.surveyLive==="alone"?"alone":real;
+            const name={alone:"개인 주택이나 아파트에 홀로 거주",friend:"친구나 룸메이트와 함께 주택이나 아파트에 거주",family:"가족과 함께 주택이나 아파트에 거주",dorm:"학교 기숙사"};
+            return h("div",{class:"s"},h("h4",null,"3. 거주"),h("b",null,(pick==="alone"?"★ ":"")+name[pick]),
+              h("p",{class:"small",style:"margin-top:6px"},"★추천은 '홀로 거주'입니다. 가족·룸메이트와 산다고 하면 그 사람들을 묘사하거나 관계를 묻는 질문이 더 나올 수 있고, 기숙사는 기숙사 생활 질문이 나옵니다."),
+              (real!=="alone"&&pick!=="alone")?h("p",{class:"small",style:"margin-top:6px;color:var(--warn)"},"지금은 실제대로("+name[real]+") 고르게 되어 있어요. 더 수월하게 하려면 '내 이야기 → 사는 곳 → 서베이 3번에서는'을 '★ 홀로 거주'로 바꾸세요. 대본도 혼자 사는 기준으로 바뀝니다."):null); })(),
           secCard(4,"여가"),secCard(5,"취미"),secCard(6,"운동"),secCard(7,"휴가"));
       })(),
       (()=>{
@@ -1251,6 +1277,7 @@ function renderGuide(){
       h("div",{class:"grid2"},
         h("div",{class:"sunk stack",style:"gap:6px"},h("span",{class:"chip acc"},"추천: IM2~IM3 목표"),h("b",null,"1차 4단계 → 재조정 '비슷한 질문'"),h("p",{class:"small"},"묘사·루틴·경험·롤플레이 위주로 나오고, 15번은 보통 'Ava에게 질문하기'입니다. 2주 준비량에 가장 잘 맞습니다.")),
         h("div",{class:"sunk stack",style:"gap:6px"},h("span",{class:"chip"},"안전하게"),h("b",null,"1차 3단계 → '비슷한 질문'"),h("p",{class:"small"},"질문이 더 쉽습니다. 다만 너무 낮게 고르면 받을 수 있는 등급의 천장이 낮아진다는 경고가 많으니, 3단계 아래로는 내리지 마세요."))),
+      h("p",{class:"small"},h("b",null,"자료마다 다른 점: "),"한 수험 가이드는 IM2 이하는 3-3 또는 4-4, IM3~IH는 5-5를 권합니다. 5단계는 14~15번에 비교·이슈 질문이 붙습니다. 2주 준비라면 4-4로 안정적으로 IM3를 노리고, 모의고사 5~6단계 모드를 해 보고 할 만하면 5-5로 올리는 걸 권합니다."),
       h("p",{class:"small muted"},"5~6단계는 비교·사회 이슈 질문이 섞여 IH 이상을 노릴 때 고릅니다. 이 사이트의 '고난도' 주제와 모의고사 5~6단계 모드로 미리 체험할 수 있습니다. 7번 문제 뒤 난이도 재조정에서는 미리 정한 대로 선택하고, 현장에서 바꾸지 마세요.")),
 
     h("div",{class:"card stack"},
